@@ -1430,16 +1430,37 @@ extension GameListView {
     
     /// Focusing a game centres it vertically (FocusKit). After a category jump, put the
     /// category's header at the top instead, like the list looks when the app opens.
+    /// The list's own layout pass can move the offset again, so this re-applies it once
+    /// layout has settled and on the next run loop.
     private func scrollSectionToTop(_ section: Int) {
+        applySectionTopOffset(section)
+        DispatchQueue.main.async { [weak self] in
+            self?.applySectionTopOffset(section)
+        }
+    }
+
+    private func applySectionTopOffset(_ section: Int) {
+        guard section < collectionView.numberOfSections else { return }
         let indexPath = IndexPath(item: 0, section: section)
-        let top = collectionView.layoutAttributesForSupplementaryElement(ofKind: UICollectionView.elementKindSectionHeader, at: indexPath)?.frame.minY
-            ?? collectionView.layoutAttributesForItem(at: indexPath)?.frame.minY
-        guard let top else { return }
-        let inset = collectionView.adjustedContentInset
-        let minOffset = -inset.top
-        let maxOffset = max(minOffset, collectionView.contentSize.height + inset.bottom - collectionView.bounds.height)
-        let offsetY = min(max(top - inset.top, minOffset), maxOffset)
-        // Non-animated: also cancels the centring animation started by focusing.
-        collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: offsetY), animated: false)
+        collectionView.layoutIfNeeded()
+        for _ in 0..<3 {
+            guard let item = collectionView.layoutAttributesForItem(at: indexPath)?.frame else { return }
+            // A pinned header reports where it is pinned, not where it sits in the list,
+            // so never place the section lower than "first game minus header height".
+            let header = collectionView.layoutAttributesForSupplementaryElement(ofKind: UICollectionView.elementKindSectionHeader, at: indexPath)?.frame
+            let top = min(header?.minY ?? item.minY, item.minY - (header?.height ?? 0))
+            let inset = collectionView.adjustedContentInset
+            let minOffset = -inset.top
+            let maxOffset = max(minOffset, collectionView.contentSize.height + inset.bottom - collectionView.bounds.height)
+            let offsetY = min(max(top - inset.top, minOffset), maxOffset)
+            // Focusing starts an animated "centre this game" scroll. A non-animated offset
+            // change stops it, but setting the offset it already has is ignored, so step off it first.
+            if abs(collectionView.contentOffset.y - offsetY) < 0.5 {
+                collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: offsetY + 1), animated: false)
+            }
+            collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: offsetY), animated: false)
+            collectionView.layoutIfNeeded()
+            if abs(collectionView.contentOffset.y - offsetY) < 0.5 { return }
+        }
     }
 }
