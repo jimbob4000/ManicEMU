@@ -121,13 +121,16 @@ class GameCoverScrapingView: BaseView {
                                        state: scrapeBanner ? .on : .off,
                                        enablePressEffect: false)
         ])
+        let localArtworkEnabled = LocalArtworkMatcher.isEnabled
         let localArtworkSection = ASListPage.Section(
             cells: [
                 .iconTitleDetailSwitchCell(title: LocalArtworkMatcher.settingTitle,
-                                           state: LocalArtworkMatcher.isEnabled ? .on : .off,
+                                           state: localArtworkEnabled ? .on : .off,
                                            enablePressEffect: false),
                 .iconTitleDetailSwitchCell(title: LocalArtworkMatcher.replaceSettingTitle,
-                                           state: LocalArtworkMatcher.replacesExistingCovers ? .on : .off,
+                                           // Only meaningful while local artwork is used at all.
+                                           titleColor: localArtworkEnabled ? R.Color.LabelPrimary : R.Color.LabelTertiary,
+                                           state: localArtworkEnabled ? (LocalArtworkMatcher.replacesExistingCovers ? .on : .off) : .disabled,
                                            enablePressEffect: false)
             ],
             header: .texts([.smallText(LocalArtworkMatcher.settingDesc, numberOfLines: 0)], pin: false)
@@ -175,6 +178,10 @@ class GameCoverScrapingView: BaseView {
             listPageView.updateCellData(cellData.updateNormalSwitch(state: isOn ? .on : .off),
                                         indexPath: indexPath,
                                         reloadView: false)
+            if row == .useLocalArtwork {
+                // Enable or grey out "Replace Existing Covers".
+                listPageView.sections = getSections()
+            }
             if row == .scrapeCover || row == .scrapeIcon || row == .scrapeBanner {
                 updateBottom()
             }

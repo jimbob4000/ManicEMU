@@ -58,8 +58,8 @@ enum LocalArtworkMatcher {
         Settings.defalut.updateExtra(key: settingKey, value: isOn)
     }
 
-    /// "Replace Existing Covers": whether a re-imported game's image replaces a cover it already has
-    /// (stored or fetched online). Off by default.
+    /// "Replace Existing Covers": whether a re-imported game's image replaces a cover stored for it
+    /// (set by hand, scraped from SteamGridDB, or a previous local image). Off by default.
     static var replacesExistingCovers: Bool {
         let settings = Database.realm.object(ofType: Settings.self, forPrimaryKey: Settings.defaultName)
         return settings?.getExtraBool(key: replaceSettingKey) ?? false
@@ -69,9 +69,10 @@ enum LocalArtworkMatcher {
         Settings.defalut.updateExtra(key: replaceSettingKey, value: isOn)
     }
 
-    /// True when the game already shows a cover, stored or fetched online.
+    /// True when the game has a cover stored in the app. Online (libretro) cover links do not count:
+    /// they are automatic guesses that often 404 and show a placeholder, and local artwork should win.
     static func hasCover(_ game: Game) -> Bool {
-        game.gameCover != nil || !(game.onlineCoverUrl?.trimmed.isEmpty ?? true)
+        game.gameCover != nil
     }
 
     // MARK: Strings
