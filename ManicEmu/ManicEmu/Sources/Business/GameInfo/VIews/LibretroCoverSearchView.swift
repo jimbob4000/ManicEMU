@@ -250,7 +250,14 @@ extension LibretroCoverSearchView: UICollectionViewDelegate {
 
 extension LibretroCoverSearchView: ShowableView {
     func didShowUp() {
-        searchView.becomeFirstResponder()
+        // Search for the game's name straight away instead of waiting for the Search key.
+        // Non-English names need membership (translation), so those still wait for the user.
+        let name = game.displayName.trimmed
+        if !name.isEmpty, PurchaseManager.isMember || name.isEnglishLanguage() {
+            searchCover(text: name)
+        } else {
+            searchView.becomeFirstResponder()
+        }
     }
 }
 
