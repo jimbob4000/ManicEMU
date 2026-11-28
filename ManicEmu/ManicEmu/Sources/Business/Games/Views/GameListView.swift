@@ -1425,5 +1425,21 @@ extension GameListView {
             ?? first
         guard let target = CategoryJump.target(from: current, in: sections, forward: forward) else { return }
         CategoryJump.focusFirstItem(of: target, in: collectionView, at: .top)
+        scrollSectionToTop(target)
+    }
+    
+    /// Focusing a game centres it vertically (FocusKit). After a category jump, put the
+    /// category's header at the top instead, like the list looks when the app opens.
+    private func scrollSectionToTop(_ section: Int) {
+        let indexPath = IndexPath(item: 0, section: section)
+        let top = collectionView.layoutAttributesForSupplementaryElement(ofKind: UICollectionView.elementKindSectionHeader, at: indexPath)?.frame.minY
+            ?? collectionView.layoutAttributesForItem(at: indexPath)?.frame.minY
+        guard let top else { return }
+        let inset = collectionView.adjustedContentInset
+        let minOffset = -inset.top
+        let maxOffset = max(minOffset, collectionView.contentSize.height + inset.bottom - collectionView.bounds.height)
+        let offsetY = min(max(top - inset.top, minOffset), maxOffset)
+        // Non-animated: also cancels the centring animation started by focusing.
+        collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: offsetY), animated: false)
     }
 }
