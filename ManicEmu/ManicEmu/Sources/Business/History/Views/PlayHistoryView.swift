@@ -43,7 +43,7 @@ class PlayHistoryView: BaseView {
         view.blankSlateView = PlayHistoryBlankSlateView(tapAction: { [weak self] type in
             guard let self = self else { return }
             if type == .importGame {
-                FilesImporter.shared.presentImportController(supportedTypes: UTType.gameTypes, in: self.hostingWindowScene)
+                FilesImporter.shared.presentImportController(supportedTypes: UTType.gameTypes + LocalArtworkMatcher.imageTypes, in: self.hostingWindowScene)
             } else if type == .startGame {
                 if self.showAsSheet {
                     self.hide()

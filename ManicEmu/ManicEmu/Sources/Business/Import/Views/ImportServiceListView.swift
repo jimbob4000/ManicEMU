@@ -353,7 +353,7 @@ extension ImportServiceListView: UICollectionViewDelegate {
         }
         if indexPath.section == 0, indexPath.row == 1 {
             //files
-            FilesImporter.shared.presentImportController(in: hostingWindowScene)
+            FilesImporter.shared.presentImportController(supportedTypes: LocalArtworkMatcher.importPickerTypes, in: hostingWindowScene)
             return
         }
         

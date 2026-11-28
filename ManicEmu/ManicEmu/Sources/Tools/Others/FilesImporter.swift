@@ -106,6 +106,8 @@ extension FilesImporter {
                             silentMode: Bool = PlayViewController.isGaming,
                             in scene: UIWindowScene?,
                             importCompletion: (()->Void)? = nil) {
+        // Cover images selected with the games are not imported themselves; they become covers.
+        let (urls, artworkIndex) = LocalArtworkMatcher.prepare(urls)
         if urls.isEmpty {
             UIView.hideLoading()
             if preErrors.count > 0 {
@@ -172,7 +174,7 @@ extension FilesImporter {
                         let isMultiFiles = isCueOrGdi || (url.pathExtension.lowercased() == "m3u")
                         let multiFileRoms = (isCueOrGdi ? m3uResultMultiFileItems : m3uResultM3uItems)
                         let items = multiFileRoms.first(where: { $0.url == url })?.files ?? []
-                        importGame(url: url, items: isMultiFiles ? items : []) { gameId, gameName, error in
+                        importGame(url: url, items: isMultiFiles ? items : [], artworkUrl: artworkIndex?.artwork(for: url)) { gameId, gameName, error in
                             DispatchQueue.main.async {
                                 if let error = error {
                                     gameErrors.append(error)
@@ -463,7 +465,7 @@ extension FilesImporter {
         }
     }
     
-    private static func importGame(url: URL, items: [URL] = [], completion: ((_ gameId: String?, _ gameName: String?, _ error: ImportError?)->Void)?) {
+    private static func importGame(url: URL, items: [URL] = [], artworkUrl: URL? = nil, completion: ((_ gameId: String?, _ gameName: String?, _ error: ImportError?)->Void)?) {
         DispatchQueue.global(qos: .userInitiated).async {
             if isSymbianImportURL(url) {
                 importSymbianGame(url: url, completion: completion)
@@ -561,6 +563,12 @@ extension FilesImporter {
                 if let game = realm.object(ofType: Game.self, forPrimaryKey: hash) {
                     // Already in the library: drop the pending RomM link so an old game is not rebound.
                     Self.discardRommPending(fileName: originalUrl.lastPathComponent)
+                    // Give a game that has no cover yet the local artwork selected with it.
+                    if game.gameCover == nil, let artworkUrl, let coverData = LocalArtworkMatcher.coverData(from: artworkUrl) {
+                        try? realm.write {
+                            game.gameCover = CreamAsset.create(objectID: game.id, propName: "gameCover", data: coverData)
+                        }
+                    }
                     if game.isRomExtsts {
                         //游戏文件也存在
                         Log.debug("导入游戏失败，游戏已经存在数据库")
@@ -724,7 +732,14 @@ extension FilesImporter {
                                 game.extras = [ExtraKey.gameTypeCategory.rawValue: 1].jsonData()
                             }
                         }
-                        
+
+                        // Local artwork selected with the game wins over embedded or online covers.
+                        var usesLocalArtwork = false
+                        if let artworkUrl, let coverData = LocalArtworkMatcher.coverData(from: artworkUrl) {
+                            game.gameCover = CreamAsset.create(objectID: game.id, propName: "gameCover", data: coverData)
+                            usesLocalArtwork = true
+                        }
+
                         do {
                             //Copy the ROMs
                             if ciaTitleUrl == nil {
@@ -753,7 +768,7 @@ extension FilesImporter {
                                     || RommLibrary.shared.hasPendingLink(fileName: game.fileName) {
                                     Log.debug("[RomM] import success, apply sidecar original=\(originalUrl.lastPathComponent) gameFile=\(game.fileName) gameId=\(game.id)")
                                     RommLibrary.shared.applyAfterImport(gameId: game.id, fileName: originalUrl.lastPathComponent)
-                                } else {
+                                } else if !usesLocalArtwork {
                                     Log.debug("[RomM] import success, no pending link original=\(originalUrl.lastPathComponent) gameFile=\(game.fileName)")
                                     OnlineCoverManager.shared.addCoverMatch(OnlineCoverManager.CoverMatch(game: game))
                                 }

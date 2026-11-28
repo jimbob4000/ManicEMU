@@ -22,6 +22,7 @@ class GameCoverScrapingView: BaseView {
         case scrapeCover
         case scrapeIcon
         case scrapeBanner
+        case useLocalArtwork
         
         static func from(_ indexPath: IndexPath) -> ScrapeRow? {
             switch (indexPath.section, indexPath.row) {
@@ -29,6 +30,7 @@ class GameCoverScrapingView: BaseView {
             case (1, 0): return .scrapeCover
             case (1, 1): return .scrapeIcon
             case (1, 2): return .scrapeBanner
+            case (2, 0): return .useLocalArtwork
             default: return nil
             }
         }
@@ -117,7 +119,15 @@ class GameCoverScrapingView: BaseView {
                                        state: scrapeBanner ? .on : .off,
                                        enablePressEffect: false)
         ])
-        return [skipSection, scrapeSection]
+        let localArtworkSection = ASListPage.Section(
+            cells: [
+                .iconTitleDetailSwitchCell(title: LocalArtworkMatcher.settingTitle,
+                                           state: LocalArtworkMatcher.isEnabled ? .on : .off,
+                                           enablePressEffect: false)
+            ],
+            header: .texts([.smallText(LocalArtworkMatcher.settingDesc, numberOfLines: 0)], pin: false)
+        )
+        return [skipSection, scrapeSection, localArtworkSection]
     }
     
     private func getBottom() -> ASButton {
@@ -160,7 +170,7 @@ class GameCoverScrapingView: BaseView {
             listPageView.updateCellData(cellData.updateNormalSwitch(state: isOn ? .on : .off),
                                         indexPath: indexPath,
                                         reloadView: false)
-            if row != .skipExisting {
+            if row != .skipExisting && row != .useLocalArtwork {
                 updateBottom()
             }
         } else if action.isBottom {
@@ -174,6 +184,7 @@ class GameCoverScrapingView: BaseView {
         case .scrapeCover: scrapeCover = isOn
         case .scrapeIcon: scrapeIcon = isOn
         case .scrapeBanner: scrapeBanner = isOn
+        case .useLocalArtwork: LocalArtworkMatcher.setEnabled(isOn)
         }
     }
     
