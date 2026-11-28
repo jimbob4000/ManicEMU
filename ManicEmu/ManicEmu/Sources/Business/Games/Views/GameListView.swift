@@ -1464,3 +1464,46 @@ extension GameListView {
         }
     }
 }
+
+// MARK: - Keep the current game across rotation
+
+/// The game to bring back into view after rotating between the portrait list and the
+/// landscape views. `isFocused` is true when a controller had it selected.
+struct RotationGame {
+    let id: String
+    let isFocused: Bool
+}
+
+extension GameListView {
+    /// The controller-focused game, otherwise the first game showing at the top of the list.
+    var rotationGame: RotationGame? {
+        if let indexPath = CategoryJump.focusedIndexPath(in: collectionView), let game = getGame(at: indexPath) {
+            return RotationGame(id: game.id, isFocused: true)
+        }
+        let top = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
+        let visible = collectionView.indexPathsForVisibleItems.sorted()
+        let indexPath = visible.first(where: { (collectionView.layoutAttributesForItem(at: $0)?.frame.midY ?? 0) >= top }) ?? visible.first
+        guard let indexPath, let game = getGame(at: indexPath) else { return nil }
+        return RotationGame(id: game.id, isFocused: false)
+    }
+
+    /// Scrolls to the game and, when it had controller focus, focuses it again.
+    func restore(_ rotationGame: RotationGame) {
+        guard let indexPath = (0..<collectionView.numberOfSections).lazy.compactMap({ section -> IndexPath? in
+            guard let row = self.getGames(at: section).firstIndex(where: { $0.id == rotationGame.id }),
+                  row < self.collectionView.numberOfItems(inSection: section) else { return nil }
+            return IndexPath(item: row, section: section)
+        }).first else { return }
+        collectionView.layoutIfNeeded()
+        collectionView.safeScrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+        collectionView.layoutIfNeeded()
+        if rotationGame.isFocused, FocusSystem.shared.hasExternalInput, let cell = collectionView.cellForItem(at: indexPath) {
+            FocusSystem.shared.focus(cell)
+        }
+        // The side index bar updates on scroll, but it isn't laid out yet in a freshly created list.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.scrollViewDidScroll(self.collectionView)
+        }
+    }
+}

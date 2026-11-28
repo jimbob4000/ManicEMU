@@ -195,10 +195,19 @@ class GamesViewController: BaseViewController {
         super.viewWillTransition(to: size, with: coordinator)
         //侧栏关闭不阻塞视图交接 否则横屏视图会先被压到竖屏宽度再卸载
         hideSideMenu()
-        if size.IsRelativelyWideRectangle {
+        // Rotating swaps the portrait list and the landscape view, and the new one would start
+        // at the first game. Remember the current game and bring it back afterwards.
+        let isLandscape = size.IsRelativelyWideRectangle
+        let rotationGame = isLandscape
+            ? (gameListLandscapeView?.superview == nil ? gamesListView?.rotationGame : nil)
+            : (gameListLandscapeView?.superview != nil ? gameListLandscapeView?.rotationGame : nil)
+        if isLandscape {
             //竖→横：等父容器已经是横屏尺寸后再挂上横屏视图 避免导航栏在430宽度下约束冲突
             coordinator.animate(alongsideTransition: { [weak self] _ in
                 self?.updateViews(isLandscape: true)
+                self?.restoreRotationGame(rotationGame)
+            }, completion: { [weak self] _ in
+                self?.restoreRotationGame(rotationGame)
             })
         } else {
             //横→竖：必须在旋转布局把宽度压到竖屏之前卸掉横屏视图
@@ -206,7 +215,20 @@ class GamesViewController: BaseViewController {
             coordinator.animate(alongsideTransition: { [weak self] _ in
                 //必须在alongsideTransition中进行更新，因为这个时候window size才是正确的，否则可能布局错误
                 self?.updateViews(isLandscape: false)
+                self?.restoreRotationGame(rotationGame)
+            }, completion: { [weak self] _ in
+                self?.restoreRotationGame(rotationGame)
             })
+        }
+    }
+
+    /// Re-applied when the rotation finishes, because the new view's final layout can reset it.
+    private func restoreRotationGame(_ rotationGame: RotationGame?) {
+        guard let rotationGame else { return }
+        if view.preferredLayoutStyle == .landscape {
+            gameListLandscapeView?.restore(rotationGame)
+        } else {
+            gamesListView?.restore(rotationGame)
         }
     }
     

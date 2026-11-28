@@ -2001,6 +2001,53 @@ extension GameListLandscapeView {
     }
 }
 
+// MARK: - Keep the current game across rotation
+
+extension GameListLandscapeView {
+    /// The carousel's current game, or the controller-focused (else first visible) game in the list style.
+    var rotationGame: RotationGame? {
+        let focusedView = FocusSystem.shared.currentFocusedView
+        if isCarouselEnabled {
+            guard let game = focusedGame else { return nil }
+            return RotationGame(id: game.id, isFocused: focusedView.map(isCarouselCard) ?? false)
+        }
+        if let indexPath = CategoryJump.focusedIndexPath(in: listView), let game = listGame(at: indexPath) {
+            return RotationGame(id: game.id, isFocused: true)
+        }
+        guard let indexPath = listView.indexPathsForVisibleItems.sorted().first, let game = listGame(at: indexPath) else { return nil }
+        return RotationGame(id: game.id, isFocused: false)
+    }
+
+    /// Shows the game (carousel page or list row) and, when it had controller focus, focuses it again.
+    func restore(_ rotationGame: RotationGame) {
+        let shouldFocus = rotationGame.isFocused && FocusSystem.shared.hasExternalInput
+        if isCarouselEnabled {
+            guard let index = displayGames.firstIndex(where: { $0.id == rotationGame.id }),
+                  index < carouselView.numberOfItems(inSection: 0) else { return }
+            if carouselLayout.currentPage != index {
+                focusCarouselPage(index, animated: false)
+            }
+            carouselView.layoutIfNeeded()
+            updateFocusedGameInfo()
+            updateInfoPanelPosition()
+            syncCarouselFocusTargets()
+            if shouldFocus, let card = currentCarouselFocusView {
+                FocusSystem.shared.focus(card)
+            }
+        } else {
+            guard let indexPath = listIndexPath(for: rotationGame.id),
+                  indexPath.section < listView.numberOfSections,
+                  indexPath.item < listView.numberOfItems(inSection: indexPath.section) else { return }
+            listView.layoutIfNeeded()
+            listView.safeScrollToItem(at: indexPath, at: [.centeredVertically, .centeredHorizontally], animated: false)
+            listView.layoutIfNeeded()
+            if shouldFocus, let cell = listView.cellForItem(at: indexPath) {
+                FocusSystem.shared.focus(cell)
+            }
+        }
+    }
+}
+
 // MARK: - Fixed game info position
 
 /// "Fixed Game Info Position": keep the landscape carousel's title and buttons at one height
