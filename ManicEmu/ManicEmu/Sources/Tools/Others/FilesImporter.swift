@@ -108,6 +108,7 @@ extension FilesImporter {
                             importCompletion: (()->Void)? = nil) {
         // Cover images selected with the games are not imported themselves; they become covers.
         let (urls, artworkIndex) = LocalArtworkMatcher.prepare(urls)
+        _ = LocalArtworkMatcher.takeUpdatedExistingCount()
         if urls.isEmpty {
             UIView.hideLoading()
             if preErrors.count > 0 {
@@ -226,6 +227,10 @@ extension FilesImporter {
             }
             group.notify(queue: .main) {
                 clearProcessingState()
+                let updatedCovers = LocalArtworkMatcher.takeUpdatedExistingCount()
+                if updatedCovers > 0 {
+                    NotificationCenter.default.post(name: R.NotificationName.GameCoverChange, object: nil)
+                }
                 
                 UIView.hideLoading()
                 importNGage20Packages(nGage20Urls) {
@@ -391,6 +396,9 @@ extension FilesImporter {
                     errors.append(contentsOf: gameErrors)
                     errors.append(contentsOf: skinErrors)
                     func finishImport() {
+                        if updatedCovers > 0 {
+                            UIView.makeToast(message: LocalArtworkMatcher.updatedCoversMessage(count: updatedCovers))
+                        }
                         if skippedSymbianWithoutFirmware {
                             UIView.makeAlert(detail: R.string.localizable.symbianGameNeedFirmware(),
                                              confirmTitle: R.string.localizable.goToInstallFirmware(),
@@ -563,17 +571,20 @@ extension FilesImporter {
                 if let game = realm.object(ofType: Game.self, forPrimaryKey: hash) {
                     // Already in the library: drop the pending RomM link so an old game is not rebound.
                     Self.discardRommPending(fileName: originalUrl.lastPathComponent)
-                    // Give a game that has no cover yet the local artwork selected with it.
-                    if game.gameCover == nil, let artworkUrl, let coverData = LocalArtworkMatcher.coverData(from: artworkUrl) {
-                        try? realm.write {
-                            game.gameCover = CreamAsset.create(objectID: game.id, propName: "gameCover", data: coverData)
-                        }
+                    // Re-imported with its image: use it as the cover if the game has none,
+                    // or replace the existing one when the user chose that.
+                    var updatedCover = false
+                    if let artworkUrl,
+                       LocalArtworkMatcher.replacesExistingCovers || !LocalArtworkMatcher.hasCover(game),
+                       let coverData = LocalArtworkMatcher.coverData(from: artworkUrl) {
+                        updatedCover = LocalArtworkMatcher.replaceCover(coverData, of: game, realm: realm)
                     }
                     if game.isRomExtsts {
                         //游戏文件也存在
                         Log.debug("导入游戏失败，游戏已经存在数据库")
                         recoverDeletedGame(game, realm: realm, recoverFaile: {
-                            completion?(nil, nil, .fileExist(fileName: url.lastPathComponent))
+                            // Not an error when the point of the re-import was to update the cover.
+                            completion?(nil, nil, updatedCover ? nil : .fileExist(fileName: url.lastPathComponent))
                         })
                         return
                     } else {

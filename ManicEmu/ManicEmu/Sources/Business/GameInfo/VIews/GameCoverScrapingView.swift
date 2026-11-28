@@ -23,7 +23,7 @@ class GameCoverScrapingView: BaseView {
         case scrapeIcon
         case scrapeBanner
         case useLocalArtwork
-        case matchLocalFolder
+        case replaceExistingCovers
         
         static func from(_ indexPath: IndexPath) -> ScrapeRow? {
             switch (indexPath.section, indexPath.row) {
@@ -32,7 +32,7 @@ class GameCoverScrapingView: BaseView {
             case (1, 1): return .scrapeIcon
             case (1, 2): return .scrapeBanner
             case (2, 0): return .useLocalArtwork
-            case (2, 1): return .matchLocalFolder
+            case (2, 1): return .replaceExistingCovers
             default: return nil
             }
         }
@@ -126,7 +126,9 @@ class GameCoverScrapingView: BaseView {
                 .iconTitleDetailSwitchCell(title: LocalArtworkMatcher.settingTitle,
                                            state: LocalArtworkMatcher.isEnabled ? .on : .off,
                                            enablePressEffect: false),
-                .iconTitleChevronCell(title: LocalArtworkMatcher.folderActionTitle)
+                .iconTitleDetailSwitchCell(title: LocalArtworkMatcher.replaceSettingTitle,
+                                           state: LocalArtworkMatcher.replacesExistingCovers ? .on : .off,
+                                           enablePressEffect: false)
             ],
             header: .texts([.smallText(LocalArtworkMatcher.settingDesc, numberOfLines: 0)], pin: false)
         )
@@ -167,17 +169,13 @@ class GameCoverScrapingView: BaseView {
                 }
             }
         } else if let (indexPath, cellData, subActions) = action.normalItemValue {
-            if ScrapeRow.from(indexPath) == .matchLocalFolder {
-                beginLocalFolderMatch()
-                return
-            }
             guard let isOn = subActions?.extraValue as? Bool,
                   let row = ScrapeRow.from(indexPath) else { return }
             applySwitch(row: row, isOn: isOn)
             listPageView.updateCellData(cellData.updateNormalSwitch(state: isOn ? .on : .off),
                                         indexPath: indexPath,
                                         reloadView: false)
-            if row != .skipExisting && row != .useLocalArtwork {
+            if row == .scrapeCover || row == .scrapeIcon || row == .scrapeBanner {
                 updateBottom()
             }
         } else if action.isBottom {
@@ -192,7 +190,7 @@ class GameCoverScrapingView: BaseView {
         case .scrapeIcon: scrapeIcon = isOn
         case .scrapeBanner: scrapeBanner = isOn
         case .useLocalArtwork: LocalArtworkMatcher.setEnabled(isOn)
-        case .matchLocalFolder: break
+        case .replaceExistingCovers: LocalArtworkMatcher.setReplacesExistingCovers(isOn)
         }
     }
     
@@ -273,38 +271,6 @@ class GameCoverScrapingView: BaseView {
             }
         }
         NotificationCenter.default.post(name: R.NotificationName.GameCoverChange, object: nil)
-    }
-    
-    //MARK: - Local artwork
-    
-    private func beginLocalFolderMatch() {
-        guard !isScraping else { return }
-        LocalArtworkMatcher.pickFolder(in: hostingWindowScene) { [weak self] folder in
-            self?.startLocalFolderMatch(folder: folder)
-        }
-    }
-    
-    private func startLocalFolderMatch(folder: URL) {
-        guard !isScraping else { return }
-        isScraping = true
-        let snapshots = games.filter { !$0.isInvalidated }.map { LocalArtworkMatcher.GameSnapshot(game: $0) }
-        let skipExisting = skipExisting
-        UIView.makeLoading()
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let summary = LocalArtworkMatcher.scanFolder(folder, games: snapshots, skipExisting: skipExisting)
-            DispatchQueue.main.async {
-                self?.isScraping = false
-                if summary.updated > 0 {
-                    NotificationCenter.default.post(name: R.NotificationName.GameCoverChange, object: nil)
-                }
-                UIView.hideLoading {
-                    UIView.makeAlert(title: LocalArtworkMatcher.folderActionTitle,
-                                     detail: summary.detailText,
-                                     detailAlignment: .left,
-                                     cancelTitle: R.string.localizable.confirmTitle())
-                }
-            }
-        }
     }
     
     //MARK: - Scraping
