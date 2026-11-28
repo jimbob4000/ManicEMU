@@ -70,7 +70,8 @@ class SettingsListView: BaseView {
                                   .init(type: .quickGame),
                                   .init(type: .autoSaveState),
                                   .init(type: .skin),
-                                  .init(type: .coverScraping)]
+                                  .init(type: .coverScraping),
+                                  .init(type: .tidyGameNames)]
                 
             } else if section == .advance {
 #if SIDE_LOAD
@@ -459,6 +460,11 @@ class SettingsListView: BaseView {
                         case .shoulderCategoryJump:
                             if let value = upateSwitchSettings(extraValue: subActions?.extraValue, cellData: cellData, indexPath: indexPath) {
                                 CategoryJump.setEnabled(value)
+                            }
+                            
+                        case .tidyGameNames:
+                            if let value = upateSwitchSettings(extraValue: subActions?.extraValue, cellData: cellData, indexPath: indexPath) {
+                                TidyGameNames.setEnabled(value)
                             }
                             
                         case .autoSaveState:

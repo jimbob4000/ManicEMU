@@ -377,6 +377,7 @@
 		00000000000051A10000017D /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		905EFCDAA5690F58427CE129 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
 		6011AFB9F19E42D49D5F900C /* MenuHotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417AFE87A23BB93BCC9F4ADA /* MenuHotkey.swift */; };
+		32287E52CA5045CBBE00DBA7 /* TidyGameNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D272BB35F3F56E9F949FF01 /* TidyGameNames.swift */; };
 		21964748959D3E96B5EDA8CD /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		00000000000051A10000017E /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		00000000000051A10000017F /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
@@ -712,6 +713,7 @@
 		575A39CE2DCD011500B28FC2 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		148006FAC03FB3571D4FC6F7 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
 		DBB2A9A0A18D239C907E88A6 /* MenuHotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417AFE87A23BB93BCC9F4ADA /* MenuHotkey.swift */; };
+		FE95F923232038338C3CA628 /* TidyGameNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D272BB35F3F56E9F949FF01 /* TidyGameNames.swift */; };
 		F1A796CC60B10265C701532F /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		575A39D02DCD2B3E00B28FC2 /* UIImageViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CF2DCD2B3500B28FC2 /* UIImageViewExtensions.swift */; };
 		575A39D42DCD9C7100B28FC2 /* LibretroCoverSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39D32DCD9C7000B28FC2 /* LibretroCoverSearchView.swift */; };
@@ -1200,6 +1202,7 @@
 		579094DF303C7D9100A53656 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		5F76DB96961F504664EA606D /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
 		2303E36D46BAC5525D0ADAFE /* MenuHotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417AFE87A23BB93BCC9F4ADA /* MenuHotkey.swift */; };
+		A00A11730490A34850453EE7 /* TidyGameNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D272BB35F3F56E9F949FF01 /* TidyGameNames.swift */; };
 		CC4378CC77DFE527B94A9FA6 /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		579094E0303C7D9100A53656 /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		579094E1303C7D9100A53656 /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
@@ -1825,6 +1828,7 @@
 		57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		4033EDF4492FFB2FD9496014 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
 		36F23582A3D3346A4531CFCB /* MenuHotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417AFE87A23BB93BCC9F4ADA /* MenuHotkey.swift */; };
+		E18118C7FD27762CFD62417C /* TidyGameNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D272BB35F3F56E9F949FF01 /* TidyGameNames.swift */; };
 		87E37FBFA0671FD1767334CA /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
@@ -2707,6 +2711,7 @@
 		575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineCoverManager.swift; sourceTree = "<group>"; };
 		5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalArtworkMatcher.swift; sourceTree = "<group>"; };
 		417AFE87A23BB93BCC9F4ADA /* MenuHotkey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuHotkey.swift; sourceTree = "<group>"; };
+		5D272BB35F3F56E9F949FF01 /* TidyGameNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TidyGameNames.swift; sourceTree = "<group>"; };
 		F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibretroThumbnails.swift; sourceTree = "<group>"; };
 		575A39CF2DCD2B3500B28FC2 /* UIImageViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIImageViewExtensions.swift; sourceTree = "<group>"; };
 		575A39D32DCD9C7000B28FC2 /* LibretroCoverSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibretroCoverSearchView.swift; sourceTree = "<group>"; };
@@ -14060,6 +14065,7 @@
 				575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */,
 				5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */,
 				417AFE87A23BB93BCC9F4ADA /* MenuHotkey.swift */,
+				5D272BB35F3F56E9F949FF01 /* TidyGameNames.swift */,
 				F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */,
 				57E0CC522D8EACBF0027FB8C /* ResourcesKit.swift */,
 				57E38E9A2D8C74F9001616D3 /* PermissionKit.swift */,
@@ -15043,6 +15049,7 @@
 				00000000000051A10000017D /* OnlineCoverManager.swift in Sources */,
 				905EFCDAA5690F58427CE129 /* LocalArtworkMatcher.swift in Sources */,
 				6011AFB9F19E42D49D5F900C /* MenuHotkey.swift in Sources */,
+				32287E52CA5045CBBE00DBA7 /* TidyGameNames.swift in Sources */,
 				21964748959D3E96B5EDA8CD /* LibretroThumbnails.swift in Sources */,
 				00000000000051A10000017E /* MappingInputPopupView.swift in Sources */,
 				00000000000051A10000017F /* GamesToolView.swift in Sources */,
@@ -15493,6 +15500,7 @@
 				579094DF303C7D9100A53656 /* OnlineCoverManager.swift in Sources */,
 				5F76DB96961F504664EA606D /* LocalArtworkMatcher.swift in Sources */,
 				2303E36D46BAC5525D0ADAFE /* MenuHotkey.swift in Sources */,
+				A00A11730490A34850453EE7 /* TidyGameNames.swift in Sources */,
 				CC4378CC77DFE527B94A9FA6 /* LibretroThumbnails.swift in Sources */,
 				579094E0303C7D9100A53656 /* MappingInputPopupView.swift in Sources */,
 				579094E1303C7D9100A53656 /* GamesToolView.swift in Sources */,
@@ -15980,6 +15988,7 @@
 				57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */,
 				4033EDF4492FFB2FD9496014 /* LocalArtworkMatcher.swift in Sources */,
 				36F23582A3D3346A4531CFCB /* MenuHotkey.swift in Sources */,
+				E18118C7FD27762CFD62417C /* TidyGameNames.swift in Sources */,
 				87E37FBFA0671FD1767334CA /* LibretroThumbnails.swift in Sources */,
 				57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */,
 				57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */,
@@ -16453,6 +16462,7 @@
 				575A39CE2DCD011500B28FC2 /* OnlineCoverManager.swift in Sources */,
 				148006FAC03FB3571D4FC6F7 /* LocalArtworkMatcher.swift in Sources */,
 				DBB2A9A0A18D239C907E88A6 /* MenuHotkey.swift in Sources */,
+				FE95F923232038338C3CA628 /* TidyGameNames.swift in Sources */,
 				F1A796CC60B10265C701532F /* LibretroThumbnails.swift in Sources */,
 				5720D1C32DBA01990090C0F6 /* MappingInputPopupView.swift in Sources */,
 				57E0C19E2D562F8600962555 /* GamesToolView.swift in Sources */,

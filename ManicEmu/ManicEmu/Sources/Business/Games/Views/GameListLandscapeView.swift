@@ -794,7 +794,7 @@ class GameListLandscapeView: BaseView {
         
         infoPanelView.isHidden = false
         
-        titleLabel.title = game.displayName
+        titleLabel.title = game.listName
         if let timeAgo = game.latestPlayDate?.timeAgo() {
             subTitleLabel.title = R.string.localizable.readyGameInfoSubTitle(timeAgo, Date.timeDuration(milliseconds: Int(game.totalPlayDuration)))
         } else {

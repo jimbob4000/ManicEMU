@@ -177,7 +177,7 @@ class PlayHistoryFavouriteCollectionCell: UICollectionViewCell {
         } else {
             iconView.contentMode = .scaleToFill
         }
-        titleLabel.text = game.displayName
+        titleLabel.text = game.listName
         if let timeAgo = game.latestPlayDate?.timeAgo() {
             subTitleLabel.text = R.string.localizable.readyGameInfoSubTitle(timeAgo, Date.timeDuration(milliseconds: Int(game.totalPlayDuration))).replacingOccurrences(of: " · ", with: "\n")
         } else {

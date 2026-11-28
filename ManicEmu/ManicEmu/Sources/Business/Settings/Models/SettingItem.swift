@@ -43,6 +43,7 @@ struct SettingItem {
              privacyPolicy,
              featuredItems,
              coverScraping,
+             tidyGameNames,
              resetTips
     }
     
@@ -96,6 +97,8 @@ struct SettingItem {
             return .switch(.init(state: Settings.defalut.fullScreenWhenConnectController ? .on : .off))
         case .shoulderCategoryJump:
             return .switch(.init(state: CategoryJump.isEnabled ? .on : .off))
+        case .tidyGameNames:
+            return .switch(.init(state: TidyGameNames.isEnabled ? .on : .off))
         case .respectSilentMode:
             return .switch(.init(state: Settings.defalut.respectSilentMode ? .on : .off))
         case .rumble:
@@ -114,6 +117,7 @@ struct SettingItem {
                 .airPlay,
                 .fullScreenWhenConnectController,
                 .shoulderCategoryJump,
+                .tidyGameNames,
                 .respectSilentMode,
                 .rumble,
                 .skinSound,
@@ -148,7 +152,7 @@ struct SettingItem {
             [R.Color.Indigo]
         case .quickGame, .iCloud, .triggerPro, .clearCache:
             [R.Color.Yellow]
-        case .fullScreenWhenConnectController, .jit, .language:
+        case .fullScreenWhenConnectController, .jit, .language, .tidyGameNames:
             [R.Color.Cyan]
         case .bios, .shaders, .userAgreement:
             [R.Color.Magenta]
@@ -227,6 +231,8 @@ struct SettingItem {
             ASIcon.symbolImage(R.image.cover_iconSymbols(), colors: iconColors)
         case .resetTips:
             ASIcon.symbol(.textBubble, colors: iconColors)
+        case .tidyGameNames:
+            ASIcon.symbol(.wandAndStars, weight: .semibold, colors: iconColors)
         }
     }
     
@@ -300,6 +306,8 @@ struct SettingItem {
             R.string.localizable.coverScraping()
         case .resetTips:
             R.string.localizable.resetTips()
+        case .tidyGameNames:
+            TidyGameNames.settingTitle
         }
     }
     
@@ -322,6 +330,8 @@ struct SettingItem {
             return R.string.localizable.rumbleDetail()
         } else if type == .appearance {
             return Settings.appearance.desc
+        } else if type == .tidyGameNames {
+            return TidyGameNames.settingDetail
         } else if type == .menuHotkey {
             return MenuHotkey.settingDetail
         } else if type == .triggerPro {

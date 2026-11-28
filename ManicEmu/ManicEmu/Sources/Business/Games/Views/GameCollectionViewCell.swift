@@ -113,7 +113,7 @@ class GameCollectionViewCell: UICollectionViewCell {
         self.indexPath = indexPath
         gameType = game.gameType
         titleLabel.isHidden = !showTitle
-        titleLabel.attributedText = NSAttributedString(string: game.displayName, attributes: [.font: R.Font.Footnote(), .foregroundColor: R.Color.LabelSecondary]).highlightString(highlightString)
+        titleLabel.attributedText = NSAttributedString(string: game.listName, attributes: [.font: R.Font.Footnote(), .foregroundColor: R.Color.LabelSecondary]).highlightString(highlightString)
         imageView.setData(game: game,
                           coverSize: coverSize,
                           style: R.Style.GameCoverStyle)

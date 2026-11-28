@@ -11,7 +11,7 @@ class GameInfoDetailView: BaseView {
     /// UIFieldEditor layout can EXC_BAD_ACCESS when a new text field lays out.
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
-        label.text = game.displayName
+        label.text = game.listName
         label.textColor = R.Color.LabelPrimary
         label.font = R.Font.Headline(emphasis: true)
         label.textAlignment = .center
@@ -170,6 +170,9 @@ class GameInfoDetailView: BaseView {
             if text != self.game.aliasName {
                 Game.change { _ in
                     self.game.aliasName = text
+                    // "Tidy Game Names" leaves names the user typed as they are. Saved in the
+                    // same write: the game list reloads as soon as the name changes.
+                    self.game.markAliasAsUserRename()
                 }
                 self.titleLabel.text = text
             }
