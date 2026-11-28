@@ -865,6 +865,7 @@ class GameListLandscapeView: BaseView {
         case dynamicBackground
         case enableCarousel
         case carouselStyle
+        case fixedInfoPosition
         case backgroundMusic
         case soundEffects
         case more
@@ -874,6 +875,7 @@ class GameListLandscapeView: BaseView {
         var rows: [ThemeSheetRow] = [.dynamicBackground, .enableCarousel]
         if isCarouselEnabled {
             rows.append(.carouselStyle)
+            rows.append(.fixedInfoPosition)
         }
         rows.append(contentsOf: [.backgroundMusic, .soundEffects, .more])
         return rows
@@ -894,6 +896,11 @@ class GameListLandscapeView: BaseView {
             case .carouselStyle:
                 return .iconTitleChevronCell(icon: .symbol(.squareStack),
                                              title: R.string.localizable.carouselStyle())
+            case .fixedInfoPosition:
+                return .iconTitleDetailSwitchCell(icon: .symbol(.pin),
+                                                  title: FixedLandscapeInfo.settingTitle,
+                                                  state: FixedLandscapeInfo.isEnabled ? .on : .off,
+                                                  enablePressEffect: false)
             case .backgroundMusic:
                 return .iconTitleChevronCell(icon: .symbol(.musicNote),
                                              title: R.string.localizable.backgroundMusic(),
@@ -938,6 +945,15 @@ class GameListLandscapeView: BaseView {
                 return .dismiss { self.showDynamicBackgroundSheet() }
             case .carouselStyle:
                 return .dismiss { self.showCarouselStyleSheet() }
+            case .fixedInfoPosition:
+                guard let isOn = normal.subActions?.extraValue as? Bool else { return .none }
+                FixedLandscapeInfo.setEnabled(isOn)
+                self.lastPanelAnchor = .zero
+                self.updateInfoPanelPosition()
+                updation?(.simpleList(icon: .symbolImage(R.image.themeRegular_iconSymbols()),
+                                      title: R.string.localizable.themeSettingTitle(),
+                                      options: self.themeSheetCells().map { [$0] }))
+                return .none
             case .backgroundMusic:
                 return .dismiss { self.showBackgroundMusicSheet() }
             case .soundEffects:
@@ -1616,7 +1632,19 @@ class GameListLandscapeView: BaseView {
         let cardFrame = convert(cell.cardView.frame, from: cardSuperview)
         guard cardFrame.width > 0, cardFrame.height > 0 else { return }
         
-        let anchor = CGPoint(x: cardFrame.midX, y: cardFrame.maxY + R.Size.ContentSpaceMedium)
+        var anchor = CGPoint(x: cardFrame.midX, y: cardFrame.maxY + R.Size.ContentSpaceMedium)
+        if FixedLandscapeInfo.isEnabled {
+            // "Fixed Game Info Position": place the panel from the carousel's own geometry (where an
+            // untransformed card sits) rather than the focused card, whose frame changes with the
+            // carousel style's transforms.
+            let carouselFrame = convert(carouselView.bounds, from: carouselView)
+            var cardCenterOffset = -GameLandscapeCarouselCell.infoPanelReserve / 2 - (UIDevice.isPhoneDuoOuter ? R.Size.ContentSpaceMedium : 0)
+            if #available(iOS 27.1, *), DuoTabletopKit.isTabletopMode {
+                cardCenterOffset -= R.Size.ContentSpaceMedium
+            }
+            anchor = CGPoint(x: carouselFrame.midX,
+                             y: carouselFrame.midY + cardCenterOffset + carouselCoverHeight / 2 + R.Size.ContentSpaceMedium)
+        }
         guard anchor != lastPanelAnchor else { return }
         lastPanelAnchor = anchor
         
@@ -1962,5 +1990,25 @@ extension GameListLandscapeView {
             guard let target = CategoryJump.target(from: current, in: sections, forward: forward) else { return }
             CategoryJump.focusFirstItem(of: target, in: listView, at: [.top, .left])
         }
+    }
+}
+
+// MARK: - Fixed game info position
+
+/// "Fixed Game Info Position": keep the landscape carousel's title and buttons at one height
+/// instead of following the bottom of each cover.
+enum FixedLandscapeInfo {
+    static let settingKey = "landscapeFixedInfoPosition"
+
+    static var isEnabled: Bool {
+        Theme.defalut.getExtraBool(key: settingKey) ?? false
+    }
+
+    static func setEnabled(_ isOn: Bool) {
+        Theme.defalut.updateExtra(key: settingKey, value: isOn)
+    }
+
+    static var settingTitle: String {
+        NSLocalizedString("FixedGameInfoPosition", value: "Fixed Game Info Position", comment: "Landscape theme setting")
     }
 }
