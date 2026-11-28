@@ -10,16 +10,18 @@ import UIKit
 import ImageIO
 import UniformTypeIdentifiers
 import RealmSwift
+import IceCream
 
-/// Pairs ROMs with cover images that were imported in the same batch.
+/// Pairs ROMs with cover images that sit next to them.
 ///
 /// "Super Nintendo/Game (USA).sfc" picks up "Super Nintendo/Game (USA).png" (or .jpg/.jpeg/.webp).
 /// "Game (USA).sfc.png" is also accepted, which disambiguates ROMs that share a base name
-/// (e.g. "Game.gb" and "Game.gbc" in one folder).
+/// (e.g. "Game.gb" and "Game.gbc" in one folder). When a disc image is split into
+/// "Game.cue" + "Game.bin", the playlist file (.cue/.gdi/.m3u/...) gets the image.
 ///
-/// Matching happens inside one folder first, so the same title on several systems
-/// (kept in separate folders) never shares artwork. Images in other folders are only used
-/// when exactly one image and one ROM in the whole batch carry that name.
+/// Used in two places:
+/// - At import, for images selected together with the games (`prepare`).
+/// - From Cover Scraping, to scan a folder for artwork for games already in the library (`scanFolder`).
 enum LocalArtworkMatcher {
     /// Lookup order when several images share a name.
     static let imageExtensions = ["png", "jpg", "jpeg", "webp"]
@@ -34,6 +36,9 @@ enum LocalArtworkMatcher {
         UTType.allTypes + imageTypes
     }
 
+    /// Files that describe a multi-file game and so are what the library stores.
+    private static let playlistExtensions: Set<String> = ["cue", "gdi", "m3u", "ccd", "toc"]
+
     private static let maxPixelSize = 1024
     private static let jpegQuality: CGFloat = 0.7
     private static let settingKey = "useLocalArtworkOnImport"
@@ -42,11 +47,9 @@ enum LocalArtworkMatcher {
 
     /// "Use Local Artwork on Import". On by default.
     static var isEnabled: Bool {
-        get {
-            // A fresh Realm per call keeps this safe on the importer's background threads.
-            let settings = Database.realm.object(ofType: Settings.self, forPrimaryKey: Settings.defaultName)
-            return settings?.getExtraBool(key: settingKey) ?? true
-        }
+        // A fresh Realm per call keeps this safe on the importer's background threads.
+        let settings = Database.realm.object(ofType: Settings.self, forPrimaryKey: Settings.defaultName)
+        return settings?.getExtraBool(key: settingKey) ?? true
     }
 
     /// Call on the main thread, like other settings writes.
@@ -54,30 +57,65 @@ enum LocalArtworkMatcher {
         Settings.defalut.updateExtra(key: settingKey, value: isOn)
     }
 
+    // MARK: Strings
+
     static var settingTitle: String {
         NSLocalizedString("UseLocalArtworkOnImport", value: "Use Local Artwork on Import", comment: "Cover scraping setting")
     }
 
     static var settingDesc: String {
         NSLocalizedString("UseLocalArtworkOnImportDesc",
-                          value: "When importing, use an image with the same name as the game as its cover, e.g. Game (USA).sfc and Game (USA).png. Select the images along with the games.",
+                          value: "Use an image with the same name as the game as its cover, e.g. Game (USA).sfc and Game (USA).png. When importing, select the images along with the games. For games already in your library, choose the folder that holds them.",
                           comment: "Cover scraping setting description")
     }
 
-    // MARK: Batch
+    static var folderActionTitle: String {
+        NSLocalizedString("MatchLocalArtworkFromFolder", value: "Match Local Artwork from Folder", comment: "Cover scraping action")
+    }
+
+    // MARK: Matching
 
     static func isArtwork(_ url: URL) -> Bool {
         imageExtensions.contains(url.pathExtension.lowercased())
     }
 
-    /// Images found in one import batch, keyed so each ROM can look up its own.
+    /// Images and ROMs from one batch or folder, keyed so each ROM can look up its own image.
     struct Index {
-        fileprivate var byFolder: [String: URL] = [:]   // "folder|name" -> image
-        fileprivate var byName: [String: [URL]] = [:]   // "name" -> images, any folder
-        fileprivate var romNamesByFolder: [String: Int] = [:] // "folder|basename" -> ROM count
-        fileprivate var romNames: [String: Int] = [:]   // "basename" -> ROM count
+        fileprivate var byFolder: [String: URL] = [:]       // "folder|name" -> image
+        fileprivate var byName: [String: [URL]] = [:]       // "name" -> images, any folder
+        fileprivate var romsByFolder: [String: [URL]] = [:] // "folder|basename" -> ROMs
+        fileprivate var romsByName: [String: Int] = [:]     // "basename" -> ROM count, any folder
+        /// Allow a match across folders when the name is unique in the whole set.
+        /// On for an import batch (ROMs from a zip land in a temporary folder), off for folder scans.
+        fileprivate var allowCrossFolder = true
 
         var isEmpty: Bool { byFolder.isEmpty }
+
+        init(images: [URL], roms: [URL], allowCrossFolder: Bool) {
+            self.allowCrossFolder = allowCrossFolder
+            // Walk images in extension priority order so .png wins over .jpg for the same name.
+            let ordered = images.sorted {
+                (imageExtensions.firstIndex(of: $0.pathExtension.lowercased()) ?? .max) <
+                (imageExtensions.firstIndex(of: $1.pathExtension.lowercased()) ?? .max)
+            }
+            var seenKeys = Set<String>()
+            for image in ordered {
+                let name = image.deletingPathExtension().lastPathComponent.lowercased()
+                let key = Self.folderKey(image) + "|" + name
+                if byFolder[key] == nil {
+                    byFolder[key] = image
+                }
+                // One image per folder+name, so a .png and .jpg pair is not "ambiguous".
+                if seenKeys.insert(key).inserted {
+                    byName[name, default: []].append(image)
+                }
+            }
+            for rom in roms {
+                let baseName = rom.deletingPathExtension().lastPathComponent.lowercased()
+                romsByFolder[Self.folderKey(rom) + "|" + baseName, default: []].append(rom)
+                romsByName[baseName, default: 0] += 1
+            }
+        }
 
         /// The image to use as the cover for `romURL`, if any.
         func artwork(for romURL: URL) -> URL? {
@@ -88,20 +126,28 @@ enum LocalArtworkMatcher {
             // 1. "Game.sfc.png" next to the ROM: always unambiguous.
             if let url = byFolder[folder + "|" + fullName] { return url }
 
-            // 2. "Game.png" next to the ROM, unless another ROM in that folder has the same base name.
-            if romNamesByFolder[folder + "|" + baseName, default: 0] <= 1,
+            // 2. "Game.png" next to the ROM, if this ROM is the one that name belongs to.
+            if ownsBaseName(romURL, siblings: romsByFolder[folder + "|" + baseName] ?? []),
                let url = byFolder[folder + "|" + baseName] {
                 return url
             }
 
-            // 3. Anywhere in the batch, if the name is unique on both sides
-            //    (covers ROMs extracted from a zip into a temporary folder).
+            // 3. Anywhere in the batch, if the name is unique on both sides.
+            guard allowCrossFolder else { return nil }
             if let candidates = byName[fullName], candidates.count == 1 { return candidates[0] }
-            if romNames[baseName, default: 0] <= 1,
+            if romsByName[baseName, default: 0] <= 1,
                let candidates = byName[baseName], candidates.count == 1 {
                 return candidates[0]
             }
             return nil
+        }
+
+        /// True when `rom` is the only ROM with its base name in its folder, or the single
+        /// playlist (.cue/.m3u/...) among several, as in "Game.cue" + "Game.bin".
+        private func ownsBaseName(_ rom: URL, siblings: [URL]) -> Bool {
+            if siblings.count <= 1 { return true }
+            let playlists = siblings.filter { playlistExtensions.contains($0.pathExtension.lowercased()) }
+            return playlists.count == 1 && playlists[0] == rom
         }
 
         fileprivate static func folderKey(_ url: URL) -> String {
@@ -109,39 +155,208 @@ enum LocalArtworkMatcher {
         }
     }
 
-    /// Removes images from `urls`. Returns the remaining files and, when the setting is on,
+    /// Removes images from an import batch. Returns the remaining files and, when the setting is on,
     /// an index of the images keyed against the ROM names in the batch.
     static func prepare(_ urls: [URL]) -> (urls: [URL], index: Index?) {
         let images = urls.filter(isArtwork)
         guard !images.isEmpty else { return (urls, nil) }
         let others = urls.filter { !isArtwork($0) }
         guard isEnabled else { return (others, nil) }
+        return (others, Index(images: images, roms: others, allowCrossFolder: true))
+    }
 
-        var index = Index()
-        // Walk images in extension priority order so .png wins over .jpg for the same name.
-        let ordered = images.sorted {
-            (imageExtensions.firstIndex(of: $0.pathExtension.lowercased()) ?? .max) <
-            (imageExtensions.firstIndex(of: $1.pathExtension.lowercased()) ?? .max)
+    // MARK: Folder scan
+
+    /// What the scan needs to know about a library game, captured on the main thread.
+    struct GameSnapshot {
+        let id: String
+        let name: String
+        let gameType: GameType
+        let hasCover: Bool
+
+        init(game: Game) {
+            id = game.id
+            name = game.name.lowercased()
+            gameType = game.gameType
+            hasCover = game.gameCover != nil
         }
-        var seenNames = Set<String>()
-        for image in ordered {
-            let name = image.deletingPathExtension().lastPathComponent.lowercased()
-            let folder = Index.folderKey(image)
-            let key = folder + "|" + name
-            if index.byFolder[key] == nil {
-                index.byFolder[key] = image
+    }
+
+    struct FolderScanSummary {
+        var updated = 0
+        var skipped = 0
+        var failed = 0
+        /// Images with a ROM next to them that is not one of the games being matched.
+        var unmatched = 0
+        /// iCloud files that are not downloaded to this device yet.
+        var notDownloaded = 0
+
+        var detailText: String {
+            var lines = [String(format: NSLocalizedString("LocalArtworkScanResult",
+                                                          value: "Covers: %d updated, %d skipped, %d failed",
+                                                          comment: "Folder scan result"),
+                                updated, skipped, failed)]
+            if unmatched > 0 {
+                lines.append(String(format: NSLocalizedString("LocalArtworkScanUnmatched",
+                                                              value: "Images with no matching game in the library: %d",
+                                                              comment: "Folder scan result"),
+                                    unmatched))
             }
-            // Count one image per folder+name, so a .png and .jpg pair is not "ambiguous".
-            if seenNames.insert(key).inserted {
-                index.byName[name, default: []].append(image)
+            if notDownloaded > 0 {
+                lines.append(String(format: NSLocalizedString("LocalArtworkScanNotDownloaded",
+                                                              value: "Files in iCloud not yet on this device: %d. Download the folder in the Files app and try again.",
+                                                              comment: "Folder scan result"),
+                                    notDownloaded))
+            }
+            if updated == 0 && skipped == 0 && failed == 0 && unmatched == 0 && notDownloaded == 0 {
+                lines.append(NSLocalizedString("LocalArtworkScanNothing",
+                                               value: "No images named like a game were found in this folder.",
+                                               comment: "Folder scan result"))
+            }
+            return lines.joined(separator: "\n")
+        }
+    }
+
+    /// Scans `folder` (and its subfolders) for ROMs with an image next to them and sets those
+    /// images as covers of the matching games. Blocking: call off the main thread.
+    ///
+    /// A ROM is matched to a game by file name and system first. When that is not unique,
+    /// or the game was renamed, the ROM's hash is compared with the game's id (the id is the hash).
+    static func scanFolder(_ folder: URL, games: [GameSnapshot], skipExisting: Bool) -> FolderScanSummary {
+        var summary = FolderScanSummary()
+        let didAccess = folder.startAccessingSecurityScopedResource()
+        defer { if didAccess { folder.stopAccessingSecurityScopedResource() } }
+
+        // Collect images and ROMs.
+        let romExtensions = Set(FileType.game.extensions + FileType.zip.extensions)
+        var images = [URL]()
+        var roms = [URL]()
+        let enumerator = FileManager.default.enumerator(at: folder,
+                                                        includingPropertiesForKeys: [.isRegularFileKey],
+                                                        options: [.skipsPackageDescendants])
+        while let url = enumerator?.nextObject() as? URL {
+            let name = url.lastPathComponent
+            if name.hasPrefix(".") {
+                // iCloud placeholder: ".Game.png.icloud"
+                if name.hasSuffix(".icloud") {
+                    let realName = String(name.dropFirst().dropLast(".icloud".count))
+                    let ext = (realName as NSString).pathExtension.lowercased()
+                    if imageExtensions.contains(ext) || romExtensions.contains(ext) {
+                        summary.notDownloaded += 1
+                    }
+                }
+                continue
+            }
+            guard (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
+            if isArtwork(url) {
+                images.append(url)
+            } else if romExtensions.contains(url.pathExtension.lowercased()) {
+                roms.append(url)
             }
         }
-        for rom in others {
-            let baseName = rom.deletingPathExtension().lastPathComponent.lowercased()
-            index.romNamesByFolder[Index.folderKey(rom) + "|" + baseName, default: 0] += 1
-            index.romNames[baseName, default: 0] += 1
+        guard !images.isEmpty, !roms.isEmpty else { return summary }
+
+        let index = Index(images: images, roms: roms, allowCrossFolder: false)
+        let gamesByName = Dictionary(grouping: games, by: \.name)
+        let gamesByID = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var handledGames = Set<String>()
+
+        for rom in roms {
+            guard let image = index.artwork(for: rom) else { continue }
+            guard let game = matchGame(rom: rom, gamesByName: gamesByName, gamesByID: gamesByID) else {
+                summary.unmatched += 1
+                continue
+            }
+            // A game can appear twice (e.g. the same ROM in two folders); the first image wins.
+            guard handledGames.insert(game.id).inserted else { continue }
+            if skipExisting && game.hasCover {
+                summary.skipped += 1
+                continue
+            }
+            guard let coverData = coverData(from: image) else {
+                summary.failed += 1
+                continue
+            }
+            if setCover(coverData, gameID: game.id) {
+                summary.updated += 1
+            } else {
+                summary.failed += 1
+            }
         }
-        return (others, index)
+        return summary
+    }
+
+    private static func matchGame(rom: URL,
+                                  gamesByName: [String: [GameSnapshot]],
+                                  gamesByID: [String: GameSnapshot]) -> GameSnapshot? {
+        let baseName = rom.deletingPathExtension().lastPathComponent.lowercased()
+        var candidates = gamesByName[baseName] ?? []
+        let romType = GameType(fileExtension: rom.pathExtension)
+        if candidates.count > 1, romType != .unknown, romType != .notSupport {
+            candidates = candidates.filter { $0.gameType == romType }
+        }
+        if candidates.count == 1 {
+            let candidate = candidates[0]
+            // Trust a unique name unless the extension clearly says another system.
+            if romType == .unknown || romType == .notSupport || candidate.gameType == romType {
+                return candidate
+            }
+        }
+        // Ambiguous, renamed, or a different system: fall back to the file hash, which is the game id.
+        if let hash = FileHashUtil.truncatedHash(url: rom) {
+            return gamesByID[hash]
+        }
+        return nil
+    }
+
+    private static func setCover(_ data: Data, gameID: String) -> Bool {
+        let realm = Database.realm
+        guard let game = realm.object(ofType: Game.self, forPrimaryKey: gameID), !game.isDeleted else { return false }
+        do {
+            try realm.write {
+                game.gameCover?.deleteAndClean(realm: realm)
+                game.gameCover = CreamAsset.create(objectID: game.id, propName: "gameCover", data: data)
+                game.onlineCoverUrl = nil
+            }
+            return true
+        } catch {
+            Log.debug("[LocalArtwork] failed to save cover for \(gameID): \(error)")
+            return false
+        }
+    }
+
+    // MARK: Folder picker
+
+    private static var folderPickerDelegate: FolderPickerDelegate?
+
+    /// Asks the user for a folder. The URL passed to `completion` is security-scoped.
+    static func pickFolder(in scene: UIWindowScene?, completion: @escaping (URL) -> Void) {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
+        picker.allowsMultipleSelection = false
+        picker.overrideUserInterfaceStyle = UIDevice.isDarkMode ? .dark : .light
+        let delegate = FolderPickerDelegate { url in
+            folderPickerDelegate = nil
+            if let url { completion(url) }
+        }
+        folderPickerDelegate = delegate
+        picker.delegate = delegate
+        topViewController(in: scene)?.present(picker, animated: true)
+    }
+
+    private final class FolderPickerDelegate: NSObject, UIDocumentPickerDelegate {
+        let completion: (URL?) -> Void
+
+        init(completion: @escaping (URL?) -> Void) {
+            self.completion = completion
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            completion(urls.first)
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            completion(nil)
+        }
     }
 
     // MARK: Image
