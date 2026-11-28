@@ -173,12 +173,15 @@ enum LocalArtworkMatcher {
         let name: String
         let gameType: GameType
         let hasCover: Bool
+        /// Where the library keeps the ROM; its size gates the (slow) hash fallback.
+        let romPath: String
 
         init(game: Game) {
             id = game.id
             name = game.name.lowercased()
             gameType = game.gameType
             hasCover = game.gameCover != nil
+            romPath = game.romUrl.path
         }
     }
 
@@ -259,11 +262,12 @@ enum LocalArtworkMatcher {
         let index = Index(images: images, roms: roms, allowCrossFolder: false)
         let gamesByName = Dictionary(grouping: games, by: \.name)
         let gamesByID = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let librarySizes = Set(games.compactMap { fileSize(atPath: $0.romPath) })
         var handledGames = Set<String>()
 
         for rom in roms {
             guard let image = index.artwork(for: rom) else { continue }
-            guard let game = matchGame(rom: rom, gamesByName: gamesByName, gamesByID: gamesByID) else {
+            guard let game = matchGame(rom: rom, gamesByName: gamesByName, gamesByID: gamesByID, librarySizes: librarySizes) else {
                 summary.unmatched += 1
                 continue
             }
@@ -288,7 +292,8 @@ enum LocalArtworkMatcher {
 
     private static func matchGame(rom: URL,
                                   gamesByName: [String: [GameSnapshot]],
-                                  gamesByID: [String: GameSnapshot]) -> GameSnapshot? {
+                                  gamesByID: [String: GameSnapshot],
+                                  librarySizes: Set<UInt64>) -> GameSnapshot? {
         let baseName = rom.deletingPathExtension().lastPathComponent.lowercased()
         var candidates = gamesByName[baseName] ?? []
         let romType = GameType(fileExtension: rom.pathExtension)
@@ -303,10 +308,17 @@ enum LocalArtworkMatcher {
             }
         }
         // Ambiguous, renamed, or a different system: fall back to the file hash, which is the game id.
+        // Hashing reads the whole file, so only do it when a library ROM has exactly this size;
+        // otherwise a folder full of games that are not in the library takes minutes to scan.
+        guard let size = fileSize(atPath: rom.path), librarySizes.contains(size) else { return nil }
         if let hash = FileHashUtil.truncatedHash(url: rom) {
             return gamesByID[hash]
         }
         return nil
+    }
+
+    private static func fileSize(atPath path: String) -> UInt64? {
+        (try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? UInt64
     }
 
     private static func setCover(_ data: Data, gameID: String) -> Bool {

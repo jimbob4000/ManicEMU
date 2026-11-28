@@ -1814,6 +1814,7 @@
 		57CDCEC82FD5CBD3005BA4C8 /* MS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5706B03F2DFBEC2E0066122E /* MS.swift */; };
 		57CDCEC92FD5CBD3005BA4C8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A001F224555A5F006E0F0E /* AppDelegate.swift */; };
 		57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
+		4033EDF4492FFB2FD9496014 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
 		57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
 		57CDCECE2FD5CBD3005BA4C8 /* J2MESettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3BAEA2F6541AB00ABF4B3 /* J2MESettingView.swift */; };
@@ -15952,6 +15953,7 @@
 				57CDCEC82FD5CBD3005BA4C8 /* MS.swift in Sources */,
 				57CDCEC92FD5CBD3005BA4C8 /* AppDelegate.swift in Sources */,
 				57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */,
+				4033EDF4492FFB2FD9496014 /* LocalArtworkMatcher.swift in Sources */,
 				57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */,
 				57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */,
 				57CDCECE2FD5CBD3005BA4C8 /* J2MESettingView.swift in Sources */,
