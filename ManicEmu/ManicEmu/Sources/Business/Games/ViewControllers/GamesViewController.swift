@@ -398,4 +398,13 @@ class GamesViewController: BaseViewController {
             gamesListView?.scrollToFirstGame()
         }
     }
+    
+    /// L1/R1 with "L1/R1 Jump Between Categories" on.
+    func jumpToCategory(forward: Bool) {
+        if view.preferredLayoutStyle == .landscape {
+            gameListLandscapeView?.jumpToCategory(forward: forward)
+        } else {
+            gamesListView?.jumpToCategory(forward: forward)
+        }
+    }
 }

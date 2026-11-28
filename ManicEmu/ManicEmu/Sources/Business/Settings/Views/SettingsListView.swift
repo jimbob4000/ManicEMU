@@ -76,6 +76,7 @@ class SettingsListView: BaseView {
 #if SIDE_LOAD
                 datas[section] = [.init(type: .airPlay),
                                   .init(type: .fullScreenWhenConnectController),
+                                  .init(type: .shoulderCategoryJump),
                                   .init(type: .bios),
                                   .init(type: .respectSilentMode),
                                   .init(type: .onlinePlay),
@@ -91,6 +92,7 @@ class SettingsListView: BaseView {
                 datas[section] = [.init(type: .airPlay),
                                   .init(type: .iCloud),
                                   .init(type: .fullScreenWhenConnectController),
+                                  .init(type: .shoulderCategoryJump),
                                   .init(type: .bios),
                                   .init(type: .respectSilentMode),
                                   .init(type: .onlinePlay),
@@ -438,6 +440,11 @@ class SettingsListView: BaseView {
                         case .fullScreenWhenConnectController:
                             upateSwitchSettings(extraValue: subActions?.extraValue, cellData: cellData, indexPath: indexPath) {
                                 Settings.defalut.fullScreenWhenConnectController = $0
+                            }
+                            
+                        case .shoulderCategoryJump:
+                            if let value = upateSwitchSettings(extraValue: subActions?.extraValue, cellData: cellData, indexPath: indexPath) {
+                                CategoryJump.setEnabled(value)
                             }
                             
                         case .autoSaveState:

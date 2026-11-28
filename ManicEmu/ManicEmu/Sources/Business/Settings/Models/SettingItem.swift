@@ -18,6 +18,7 @@ struct SettingItem {
              airPlay,
              iCloud,
              fullScreenWhenConnectController,
+             shoulderCategoryJump,
              bios,
              respectSilentMode,
              onlinePlay,
@@ -92,6 +93,8 @@ struct SettingItem {
             return .switch(.init(state: state))
         case .fullScreenWhenConnectController:
             return .switch(.init(state: Settings.defalut.fullScreenWhenConnectController ? .on : .off))
+        case .shoulderCategoryJump:
+            return .switch(.init(state: CategoryJump.isEnabled ? .on : .off))
         case .respectSilentMode:
             return .switch(.init(state: Settings.defalut.respectSilentMode ? .on : .off))
         case .rumble:
@@ -109,6 +112,7 @@ struct SettingItem {
                 .autoSaveState,
                 .airPlay,
                 .fullScreenWhenConnectController,
+                .shoulderCategoryJump,
                 .respectSilentMode,
                 .rumble,
                 .skinSound,
@@ -140,7 +144,7 @@ struct SettingItem {
             [R.Color.Indigo]
         case .quickGame, .iCloud, .triggerPro, .clearCache:
             [R.Color.Yellow]
-        case .fullScreenWhenConnectController, .jit, .language:
+        case .fullScreenWhenConnectController, .shoulderCategoryJump, .jit, .language:
             [R.Color.Cyan]
         case .bios, .shaders, .userAgreement:
             [R.Color.Magenta]
@@ -161,6 +165,8 @@ struct SettingItem {
             ASIcon.symbolImage(R.image.icloudsync_iconSymbols(), colors: iconColors)
         case .fullScreenWhenConnectController:
             ASIcon.symbolImage(R.image.fullscreen_iconSymbols(), colors: iconColors)
+        case .shoulderCategoryJump:
+            ASIcon.symbol(.arrowLeftArrowRight, weight: .semibold, colors: iconColors)
         case .FAQ:
             ASIcon.symbolImage(R.image.faq_iconSymbols(), colors: iconColors)
         case .feedback:
@@ -250,6 +256,8 @@ struct SettingItem {
             R.string.localizable.privacyPolicyTitle()
         case .fullScreenWhenConnectController:
             R.string.localizable.fullScreenWhenConnectControllerTitle()
+        case .shoulderCategoryJump:
+            CategoryJump.settingTitle
         case .autoSaveState:
             R.string.localizable.autoSaveStateTitle()
         case .bios:
@@ -294,6 +302,8 @@ struct SettingItem {
             return R.string.localizable.airPlayDetail()
         } else if type == .fullScreenWhenConnectController {
             return R.string.localizable.fullScreenWhenConnectControllerDetail()
+        } else if type == .shoulderCategoryJump {
+            return CategoryJump.settingDetail
         } else if type == .theme {
             return R.string.localizable.themeSettingDetail()
         } else if type == .bios {

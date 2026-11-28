@@ -418,11 +418,20 @@ class HomeViewController: BaseViewController {
             ])
             
             if self.homeTabBar.currentSelection == .games {
-                let commands = [FocusCommand(key: FocusKey("l1"), title: R.string.localizable.scrollToFirstGame(), action: { [weak self] in
-                    self?.gamesViewController.scrollToFirstGame()
+                let jumpCategories = CategoryJump.isEnabled
+                let commands = [FocusCommand(key: FocusKey("l1"), title: jumpCategories ? CategoryJump.previousTitle : R.string.localizable.scrollToFirstGame(), action: { [weak self] in
+                    if CategoryJump.isEnabled {
+                        self?.gamesViewController.jumpToCategory(forward: false)
+                    } else {
+                        self?.gamesViewController.scrollToFirstGame()
+                    }
                 }),
-                 FocusCommand(key: FocusKey("r1"), title: R.string.localizable.scrollToLastGame(), action: { [weak self] in
-                    self?.gamesViewController.scrollToLastGame()
+                 FocusCommand(key: FocusKey("r1"), title: jumpCategories ? CategoryJump.nextTitle : R.string.localizable.scrollToLastGame(), action: { [weak self] in
+                    if CategoryJump.isEnabled {
+                        self?.gamesViewController.jumpToCategory(forward: true)
+                    } else {
+                        self?.gamesViewController.scrollToLastGame()
+                    }
                 })]
                 self.updateGamesFocusCommands(focusContext: context)
                 context.addCommands(commands)

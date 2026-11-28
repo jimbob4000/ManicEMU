@@ -1936,3 +1936,31 @@ extension GameListLandscapeView: UIGestureRecognizerDelegate {
         return false
     }
 }
+
+// MARK: - Category jump (L1/R1)
+
+extension GameListLandscapeView {
+    func jumpToCategory(forward: Bool) {
+        guard !displaySections.isEmpty else { return }
+        let sections = Array(displaySections.indices)
+        if isCarouselEnabled {
+            // The carousel is one flat list; each category starts where the previous one ends.
+            var starts = [Int]()
+            var total = 0
+            for section in displaySections {
+                starts.append(total)
+                total += section.games.count
+            }
+            let page = max(carouselLayout.currentPage, 0)
+            let current = starts.lastIndex(where: { $0 <= page }) ?? 0
+            guard let target = CategoryJump.target(from: current, in: sections, forward: forward) else { return }
+            carouselLayout.setCurrentPage(starts[target], animated: true)
+        } else {
+            let current = CategoryJump.focusedIndexPath(in: listView)?.section
+                ?? listView.indexPathsForVisibleItems.map(\.section).min()
+                ?? 0
+            guard let target = CategoryJump.target(from: current, in: sections, forward: forward) else { return }
+            CategoryJump.focusFirstItem(of: target, in: listView, at: [.top, .left])
+        }
+    }
+}

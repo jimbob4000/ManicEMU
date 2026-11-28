@@ -1349,3 +1349,81 @@ extension GameListView: UIGestureRecognizerDelegate {
         return false
     }
 }
+
+// MARK: - Category jump (L1/R1)
+
+/// "L1/R1 Jump Between Categories": with a controller, L1/R1 move to the first game of the
+/// previous/next category (wrapping around) instead of the first/last game of the list.
+enum CategoryJump {
+    static let settingKey = "shoulderButtonsJumpCategories"
+
+    static var isEnabled: Bool {
+        Settings.defalut.getExtraBool(key: settingKey) ?? false
+    }
+
+    static func setEnabled(_ isOn: Bool) {
+        Settings.defalut.updateExtra(key: settingKey, value: isOn)
+    }
+
+    static var settingTitle: String {
+        NSLocalizedString("ShoulderButtonsJumpCategories", value: "L1/R1 Jump Between Categories", comment: "Controller setting")
+    }
+
+    static var settingDetail: String {
+        NSLocalizedString("ShoulderButtonsJumpCategoriesDetail",
+                          value: "With a controller, L1 and R1 go to the first game of the previous or next category instead of the first or last game.",
+                          comment: "Controller setting description")
+    }
+
+    static var previousTitle: String {
+        NSLocalizedString("PreviousCategory", value: "Previous Category", comment: "Controller shortcut")
+    }
+
+    static var nextTitle: String {
+        NSLocalizedString("NextCategory", value: "Next Category", comment: "Controller shortcut")
+    }
+
+    /// The category to jump to, given the current category and the categories that have games.
+    static func target(from current: Int, in sections: [Int], forward: Bool) -> Int? {
+        guard !sections.isEmpty else { return nil }
+        let position = sections.lastIndex(where: { $0 <= current }) ?? 0
+        let count = sections.count
+        return sections[forward ? (position + 1) % count : (position - 1 + count) % count]
+    }
+
+    /// Index path of the cell in `collectionView` that has controller focus, if any.
+    static func focusedIndexPath(in collectionView: UICollectionView) -> IndexPath? {
+        var view = FocusSystem.shared.currentFocusedView
+        while let current = view {
+            if let cell = current as? UICollectionViewCell, cell.superview != nil,
+               let indexPath = collectionView.indexPath(for: cell) {
+                return indexPath
+            }
+            view = current.superview
+        }
+        return nil
+    }
+
+    /// Scrolls to the first game of `section` and gives it controller focus.
+    static func focusFirstItem(of section: Int, in collectionView: UICollectionView, at position: UICollectionView.ScrollPosition) {
+        let indexPath = IndexPath(item: 0, section: section)
+        collectionView.safeScrollToItem(at: indexPath, at: position, animated: false)
+        collectionView.layoutIfNeeded()
+        if let cell = collectionView.cellForItem(at: indexPath) {
+            FocusSystem.shared.focus(cell)
+        }
+    }
+}
+
+extension GameListView {
+    func jumpToCategory(forward: Bool) {
+        guard isGamesExist else { return }
+        let sections = (0..<collectionView.numberOfSections).filter { collectionView.numberOfItems(inSection: $0) > 0 }
+        guard let first = sections.first else { return }
+        let current = CategoryJump.focusedIndexPath(in: collectionView)?.section
+            ?? collectionView.indexPathsForVisibleItems.map(\.section).min()
+            ?? first
+        guard let target = CategoryJump.target(from: current, in: sections, forward: forward) else { return }
+        CategoryJump.focusFirstItem(of: target, in: collectionView, at: .top)
+    }
+}
