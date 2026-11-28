@@ -375,6 +375,7 @@
 		00000000000051A10000017C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A001F224555A5F006E0F0E /* AppDelegate.swift */; };
 		00000000000051A10000017D /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		905EFCDAA5690F58427CE129 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
+		21964748959D3E96B5EDA8CD /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		00000000000051A10000017E /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		00000000000051A10000017F /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
 		00000000000051A100000180 /* J2MESettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3BAEA2F6541AB00ABF4B3 /* J2MESettingView.swift */; };
@@ -708,6 +709,7 @@
 		575A39CC2DCCFA6B00B28FC2 /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = 575A39CB2DCCFA6B00B28FC2 /* SwiftSoup */; };
 		575A39CE2DCD011500B28FC2 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		148006FAC03FB3571D4FC6F7 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
+		F1A796CC60B10265C701532F /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		575A39D02DCD2B3E00B28FC2 /* UIImageViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CF2DCD2B3500B28FC2 /* UIImageViewExtensions.swift */; };
 		575A39D42DCD9C7100B28FC2 /* LibretroCoverSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39D32DCD9C7000B28FC2 /* LibretroCoverSearchView.swift */; };
 		575FF8E82D34A6DF0043B2F3 /* System.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575FF8E72D34A6DF0043B2F3 /* System.swift */; };
@@ -1193,6 +1195,7 @@
 		579094DE303C7D9100A53656 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A001F224555A5F006E0F0E /* AppDelegate.swift */; };
 		579094DF303C7D9100A53656 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		5F76DB96961F504664EA606D /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
+		CC4378CC77DFE527B94A9FA6 /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		579094E0303C7D9100A53656 /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		579094E1303C7D9100A53656 /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
 		579094E2303C7D9100A53656 /* J2MESettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3BAEA2F6541AB00ABF4B3 /* J2MESettingView.swift */; };
@@ -1815,6 +1818,7 @@
 		57CDCEC92FD5CBD3005BA4C8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A001F224555A5F006E0F0E /* AppDelegate.swift */; };
 		57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */; };
 		4033EDF4492FFB2FD9496014 /* LocalArtworkMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */; };
+		87E37FBFA0671FD1767334CA /* LibretroThumbnails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */; };
 		57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5720D1C22DBA01740090C0F6 /* MappingInputPopupView.swift */; };
 		57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E0C19D2D562F8600962555 /* GamesToolView.swift */; };
 		57CDCECE2FD5CBD3005BA4C8 /* J2MESettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3BAEA2F6541AB00ABF4B3 /* J2MESettingView.swift */; };
@@ -2694,6 +2698,7 @@
 		5754D8C72E27A861001EA5ED /* VB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VB.swift; sourceTree = "<group>"; };
 		575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineCoverManager.swift; sourceTree = "<group>"; };
 		5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalArtworkMatcher.swift; sourceTree = "<group>"; };
+		F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibretroThumbnails.swift; sourceTree = "<group>"; };
 		575A39CF2DCD2B3500B28FC2 /* UIImageViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIImageViewExtensions.swift; sourceTree = "<group>"; };
 		575A39D32DCD9C7000B28FC2 /* LibretroCoverSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibretroCoverSearchView.swift; sourceTree = "<group>"; };
 		575F03A62DD59AED00950399 /* manic_joypad.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = manic_joypad.m; path = ../Dependencies/Libretro/input/drivers_joypad/manic_joypad.m; sourceTree = SOURCE_ROOT; };
@@ -14043,6 +14048,7 @@
 				57DCE7DA2E0D385E0079E3AA /* INIFile.swift */,
 				575A39CD2DCD00FE00B28FC2 /* OnlineCoverManager.swift */,
 				5EC8F123DA0F620A79D575E2 /* LocalArtworkMatcher.swift */,
+				F6BB798F100AE923BEA562A6 /* LibretroThumbnails.swift */,
 				57E0CC522D8EACBF0027FB8C /* ResourcesKit.swift */,
 				57E38E9A2D8C74F9001616D3 /* PermissionKit.swift */,
 				57EC6AC72D8119D8002920F0 /* SyncManager.swift */,
@@ -15023,6 +15029,7 @@
 				00000000000051A10000017C /* AppDelegate.swift in Sources */,
 				00000000000051A10000017D /* OnlineCoverManager.swift in Sources */,
 				905EFCDAA5690F58427CE129 /* LocalArtworkMatcher.swift in Sources */,
+				21964748959D3E96B5EDA8CD /* LibretroThumbnails.swift in Sources */,
 				00000000000051A10000017E /* MappingInputPopupView.swift in Sources */,
 				00000000000051A10000017F /* GamesToolView.swift in Sources */,
 				00000000000051A100000180 /* J2MESettingView.swift in Sources */,
@@ -15470,6 +15477,7 @@
 				579094DE303C7D9100A53656 /* AppDelegate.swift in Sources */,
 				579094DF303C7D9100A53656 /* OnlineCoverManager.swift in Sources */,
 				5F76DB96961F504664EA606D /* LocalArtworkMatcher.swift in Sources */,
+				CC4378CC77DFE527B94A9FA6 /* LibretroThumbnails.swift in Sources */,
 				579094E0303C7D9100A53656 /* MappingInputPopupView.swift in Sources */,
 				579094E1303C7D9100A53656 /* GamesToolView.swift in Sources */,
 				579094E2303C7D9100A53656 /* J2MESettingView.swift in Sources */,
@@ -15954,6 +15962,7 @@
 				57CDCEC92FD5CBD3005BA4C8 /* AppDelegate.swift in Sources */,
 				57CDCECA2FD5CBD3005BA4C8 /* OnlineCoverManager.swift in Sources */,
 				4033EDF4492FFB2FD9496014 /* LocalArtworkMatcher.swift in Sources */,
+				87E37FBFA0671FD1767334CA /* LibretroThumbnails.swift in Sources */,
 				57CDCECC2FD5CBD3005BA4C8 /* MappingInputPopupView.swift in Sources */,
 				57CDCECD2FD5CBD3005BA4C8 /* GamesToolView.swift in Sources */,
 				57CDCECE2FD5CBD3005BA4C8 /* J2MESettingView.swift in Sources */,
@@ -16424,6 +16433,7 @@
 				A5A001F324555A5F006E0F0E /* AppDelegate.swift in Sources */,
 				575A39CE2DCD011500B28FC2 /* OnlineCoverManager.swift in Sources */,
 				148006FAC03FB3571D4FC6F7 /* LocalArtworkMatcher.swift in Sources */,
+				F1A796CC60B10265C701532F /* LibretroThumbnails.swift in Sources */,
 				5720D1C32DBA01990090C0F6 /* MappingInputPopupView.swift in Sources */,
 				57E0C19E2D562F8600962555 /* GamesToolView.swift in Sources */,
 				57F3BAEC2F6541C900ABF4B3 /* J2MESettingView.swift in Sources */,

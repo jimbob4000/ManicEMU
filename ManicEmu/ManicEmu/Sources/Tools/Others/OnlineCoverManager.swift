@@ -196,7 +196,9 @@ class OnlineCoverManager {
                 return
             }
             
-            getMatchList(url: boxArtUrl) { matchList in
+            // libretro first, then libretro's GitHub repositories (see LibretroThumbnails).
+            LibretroThumbnails.listing(for: boxArtUrl) { listing in
+                let matchList = listing.names
                 translateGameName(coverMatch.gameName, gameID: persistentedTranslation ? coverMatch.gameID : nil) { gameName in
                     var onlineCoverUrls = [URL]()
                     let fuse = Fuse()
@@ -218,7 +220,7 @@ class OnlineCoverManager {
                         }) {
                             if let score = fuse.search(pattern, in: result)?.score, score < 0.35 {
                                 //匹配结果OK
-                                onlineCoverUrls.append(boxArtUrl.appendingPathComponent(result))
+                                onlineCoverUrls.append(listing.imageURL(result))
                             }
                         }
                     } else {
@@ -242,7 +244,7 @@ class OnlineCoverManager {
                             } else {
                                 return true
                             }
-                        }).compactMap({  boxArtUrl.appendingPathComponent($0) })
+                        }).compactMap({ listing.imageURL($0) })
                         onlineCoverUrls.append(contentsOf: result)
                     }
                     if isCallBackMain {
@@ -322,58 +324,6 @@ class OnlineCoverManager {
                     }
                 }
             }
-        }
-        
-        private static func getMatchList(url: URL, completion: @escaping ([String])->Void) {
-            let matchListPath = R.Path.BoxArtsCache.appendingPathComponent("\(Insecure.MD5.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined())")
-            try? FileManager.default.createDirectory(atPath: R.Path.BoxArtsCache, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: matchListPath) {
-                //已经有搜索列表缓存
-                if let content = try? String(contentsOf: URL(fileURLWithPath: matchListPath), encoding: .utf8) {
-                    let result = content.components(separatedBy: .newlines).filter { !$0.isEmpty }
-                    DispatchQueue.global().async {
-                        if let attributes = try? FileManager.default.attributesOfItem(atPath: matchListPath), let creationDate = attributes[.creationDate] as? Date {
-                            if creationDate.daysSince(Date.now.tomorrow) < -7 {
-                               //需要更新缓存
-                                self.updateCache(url: url, cachePath: matchListPath)
-                            }
-                            
-                        } else {
-                            //无法获取创建时间 去更新缓存
-                            self.updateCache(url: url, cachePath: matchListPath)
-                        }
-                    }
-                    completion(result)
-                }
-            } else {
-                self.updateCache(url: url, cachePath: matchListPath, completion: completion)
-            }
-        }
-        
-        private static func updateCache(url: URL, cachePath: String, completion: (([String])->Void)? = nil) {
-            //没有搜索列表的缓存 尝试查找请求网络
-            URLSession.shared.dataTask(with: url) { data, response, error in
-                if let data = data, let html = String(data: data, encoding: .utf8), let document = try? SwiftSoup.parse(html) {
-                    let links = try? document.select("a").filter({ $0.hasAttr("href") }).compactMap({
-                        if let href = try? $0.attr("href"), href.hasSuffix(".png") {
-                            return href.removingPercentEncoding
-                        }
-                        return nil
-                    })
-                        
-                    if let links {
-                        //进行缓存
-                        DispatchQueue.global().async {
-                            try? links.joined(separator: "\n").writeWithCompletePath(to: URL(fileURLWithPath: cachePath))
-                        }
-                        completion?(links)
-                    } else {
-                        completion?([])
-                    }
-                } else {
-                    completion?([])
-                }
-            }.resume()
         }
         
         static func translateGameName(_ name: String, gameID: String? = nil, completion:((String)->Void)? = nil) {

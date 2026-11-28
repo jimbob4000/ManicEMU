@@ -64,6 +64,9 @@ struct Database {
                 }
             }
             
+            // Convert saved thumbnails.libretro.com cover links to GitHub while that server is down.
+            LibretroThumbnails.repairSavedLinks()
+            
             //检查是否有游戏的封面还没有匹配
             let games = realm.objects(Game.self).where {
                 !$0.isDeleted &&
