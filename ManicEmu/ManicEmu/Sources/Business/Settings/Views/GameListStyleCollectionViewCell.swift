@@ -164,6 +164,33 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
                     let value = value as? Bool else { return }
             Theme.defalut.updateExtra(key: ExtraKey.enableManufacturerFilter.rawValue, value: value)
             NotificationCenter.default.post(name: R.NotificationName.ManufacturerFilterChange, object: value)
+            // "Hide Empty Manufacturers" only applies while the filter is on.
+            self.hideEmptyManufacturersItemView.styles = Self.hideEmptyManufacturersStyles()
+        }
+        return view
+    }()
+    
+    private static func hideEmptyManufacturersStyles() -> [ASListPage.Cell.Style] {
+        let filterEnabled = Theme.defalut.enableManufacturerFilter
+        let isOn = Theme.defalut.hideEmptyManufacturers
+        return [
+            .icon(.symbol(.eye)),
+            .title(.largeText(NSLocalizedString("HideEmptyManufacturers",
+                                                value: "Hide Empty Manufacturers",
+                                                comment: "Theme setting"),
+                              color: filterEnabled ? R.Color.LabelPrimary : R.Color.LabelTertiary)),
+            .switch(.init(state: filterEnabled ? (isOn ? .on : .off) : .disabled))
+        ]
+    }
+    
+    private lazy var hideEmptyManufacturersItemView: ASListItemView = {
+        let view = ASListItemView()
+        view.styles = Self.hideEmptyManufacturersStyles()
+        view.didActionOccurred = { style, value in
+            guard case .switch = style,
+                  let value = value as? Bool else { return }
+            Theme.defalut.updateExtra(key: Theme.hideEmptyManufacturersKey, value: value)
+            NotificationCenter.default.post(name: ManufacturerCategoryView.hideEmptyManufacturersChange, object: value)
         }
         return view
     }()
@@ -303,13 +330,21 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
         filterContainer.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
             make.top.equalTo(filterlabel.snp.bottom).offset(R.Size.ContentSpaceSmall)
-            make.height.equalTo(R.Size.ItemHeightLarge)
+            make.height.equalTo(R.Size.ItemHeightLarge * 2)
         }
         
         filterContainer.addSubview(filterSwitchItemView)
         filterSwitchItemView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
-            make.top.bottom.equalToSuperview()
+            make.top.equalToSuperview()
+            make.height.equalTo(R.Size.ItemHeightLarge)
+        }
+        
+        filterContainer.addSubview(hideEmptyManufacturersItemView)
+        hideEmptyManufacturersItemView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(R.Size.ContentSpaceMedium)
+            make.top.equalTo(filterSwitchItemView.snp.bottom)
+            make.height.equalTo(R.Size.ItemHeightLarge)
         }
         
         mainColorChangeNotification = NotificationCenter.default.addObserver(forName: R.NotificationName.MainColorChange, object: nil, queue: .main) { [weak self] notification in
@@ -319,6 +354,7 @@ class GameListStyleCollectionViewCell: UICollectionViewCell {
             self.gameSortTypeItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
             self.gameSortOrderItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
             self.filterSwitchItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
+            self.hideEmptyManufacturersItemView.switchButtons.forEach({ $0.onColor = R.Color.Main })
 
         }
     }

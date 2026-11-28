@@ -68,6 +68,10 @@ class ManufacturerCategoryView: BaseView {
     }()
     
     private var manufacturerOrderUpdateNotification: Any? = nil
+    private var visibilityNotifications: [Any] = []
+    
+    /// Whether a manufacturer has games to show; used by "Hide Empty Manufacturers".
+    var hasGames: ((Manufacturer) -> Bool)? = nil
     
     var didManufacturerChange: ((Manufacturer?)->Bool)? = nil
     
@@ -92,6 +96,7 @@ class ManufacturerCategoryView: BaseView {
         if let manufacturerOrderUpdateNotification {
             NotificationCenter.default.removeObserver(manufacturerOrderUpdateNotification)
         }
+        visibilityNotifications.forEach { NotificationCenter.default.removeObserver($0) }
     }
     
     override init(frame: CGRect) {
@@ -104,6 +109,11 @@ class ManufacturerCategoryView: BaseView {
         manufacturerOrderUpdateNotification = NotificationCenter.default.addObserver(forName: R.NotificationName.ManufacturerOrderUpdate, object: nil, queue: .main, using: { [weak self] _ in
             self?.updateDatas()
         })
+        for name in [Self.hideEmptyManufacturersChange, R.NotificationName.PlatformVisibleChange] {
+            visibilityNotifications.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.refreshManufacturers()
+            })
+        }
     }
     
     required init?(coder: NSCoder) {
@@ -147,8 +157,38 @@ class ManufacturerCategoryView: BaseView {
     
     private func updateDatas() {
         deselectAll()
-        manufacturers = Theme.defalut.manufacturerOrder
+        manufacturers = visibleManufacturers()
         collectionView.reloadData()
+    }
+    
+    // MARK: Hide Empty Manufacturers
+    
+    static let hideEmptyManufacturersChange = NSNotification.Name(rawValue: "HideEmptyManufacturersChange")
+    
+    /// Manufacturers in the user's order, without those that have no games when the setting is on.
+    private func visibleManufacturers() -> [Manufacturer] {
+        let all = Theme.defalut.manufacturerOrder
+        guard Theme.defalut.hideEmptyManufacturers, let hasGames else { return all }
+        return all.filter(hasGames)
+    }
+    
+    /// Re-checks which manufacturers to show, e.g. after games were added or deleted.
+    /// Keeps the current selection if that manufacturer is still shown, otherwise clears the filter.
+    func refreshManufacturers() {
+        let selected = collectionView.indexPathsForSelectedItems?.first.flatMap {
+            manufacturers.indices.contains($0.item) ? manufacturers[$0.item] : nil
+        }
+        let updated = visibleManufacturers()
+        guard updated != manufacturers else { return }
+        manufacturers = updated
+        collectionView.reloadData()
+        if let selected {
+            if let index = updated.firstIndex(of: selected) {
+                collectionView.selectItem(at: IndexPath(item: index, section: 0), animated: false, scrollPosition: [])
+            } else {
+                _ = didManufacturerChange?(nil)
+            }
+        }
     }
 }
 
@@ -182,5 +222,14 @@ extension ManufacturerCategoryView: UICollectionViewDelegate {
             return didManufacturerChange?(nil) ?? false
         }
         return didManufacturerChange?(manufacturers[indexPath.row]) ?? false
+    }
+}
+
+extension Theme {
+    /// "Hide Empty Manufacturers": hide manufacturers with no games from the manufacturer filter.
+    static let hideEmptyManufacturersKey = "hideEmptyManufacturers"
+    
+    var hideEmptyManufacturers: Bool {
+        getExtraBool(key: Theme.hideEmptyManufacturersKey) ?? false
     }
 }

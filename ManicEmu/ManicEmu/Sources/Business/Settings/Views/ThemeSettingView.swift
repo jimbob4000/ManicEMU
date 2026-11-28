@@ -128,7 +128,8 @@ class ThemeSettingView: BaseView {
             } else if sectionIndex == SectionIndex.coverStyle.rawValue {
                 itemHeight = 498
             }  else if sectionIndex == SectionIndex.gameList.rawValue {
-                itemHeight = 633
+                // +60 (ItemHeightLarge) for the "Hide Empty Manufacturers" row.
+                itemHeight = 693
             }  else if sectionIndex == SectionIndex.platformOrder.rawValue || sectionIndex == SectionIndex.manufacturerOrder.rawValue {
                 itemHeight = 50
             }

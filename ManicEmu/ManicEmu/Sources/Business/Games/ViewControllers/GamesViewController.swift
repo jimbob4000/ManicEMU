@@ -56,6 +56,9 @@ class GamesViewController: BaseViewController {
             self.gamesListView?.selectionMode = mode
             self.gamesToolView.foldKeyboard()
         }
+        view.manufacturerCategoryView.hasGames = { [weak self] manufacturer in
+            self?.gamesListView?.isGameExist(for: manufacturer) ?? true
+        }
         view.manufacturerCategoryView.didManufacturerChange = { [weak self] manufacturer in
             guard let self else { return false }
             if let manufacturer,
@@ -135,8 +138,11 @@ class GamesViewController: BaseViewController {
         view.needToStopManufacturerFilter = { [weak self] in
             guard let self = self else { return }
             self.gamesToolView.stopFilterManufacturer()
+            // Games were added or deleted: re-check which manufacturers have games.
+            self.gamesToolView.manufacturerCategoryView.refreshManufacturers()
         }
         gamesListView = view
+        gamesToolView.manufacturerCategoryView.refreshManufacturers()
         return view
     }
     
