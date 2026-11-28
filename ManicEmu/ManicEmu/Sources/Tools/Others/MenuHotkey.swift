@@ -154,6 +154,35 @@ enum MenuHotkey: String, CaseIterable {
     }
 }
 
+/// iOS uses the Select button (Create/Share on some controllers) for screenshots and screen
+/// recording, so holding it never reaches the app. While claimed, iOS leaves the button to
+/// the app; `release()` gives it back. The Home button is handled the same way by DeltaCore.
+final class SelectButtonClaim {
+    private var claimed: [ObjectIdentifier: (element: GCControllerElement, previous: GCControllerElement.SystemGestureState)] = [:]
+
+    /// Claims Select on every connected controller not claimed yet (controllers can connect mid-game).
+    func claim() {
+        for controller in GCController.controllers() {
+            guard let button = controller.physicalInputProfile.buttons[GCInputButtonOptions] else { continue }
+            let key = ObjectIdentifier(button)
+            guard claimed[key] == nil else { continue }
+            claimed[key] = (button, button.preferredSystemGestureState)
+            button.preferredSystemGestureState = .disabled
+        }
+    }
+
+    func release() {
+        for (element, previous) in claimed.values {
+            element.preferredSystemGestureState = previous
+        }
+        claimed.removeAll()
+    }
+
+    deinit {
+        release()
+    }
+}
+
 /// Watches connected controllers during a game and calls `trigger` once the menu hotkey
 /// has been held for `MenuHotkey.holdDuration`. Reads the physical buttons directly, so
 /// buttons the current system doesn't use still count.
@@ -164,6 +193,7 @@ final class MenuHotkeyMonitor {
 
     private var timer: Timer?
     private var heldSince: Date?
+    private let selectClaim = SelectButtonClaim()
     /// After triggering, wait until the buttons are let go before it can trigger again.
     private var waitingForRelease = false
 
@@ -181,6 +211,7 @@ final class MenuHotkeyMonitor {
         timer = nil
         heldSince = nil
         waitingForRelease = false
+        selectClaim.release()
     }
 
     deinit {
@@ -189,6 +220,12 @@ final class MenuHotkeyMonitor {
 
     private func tick() {
         let combo = MenuHotkey.current.buttons
+        // Only take Select away from iOS when the hotkey needs it.
+        if combo.count >= 2, combo.contains(.select) {
+            selectClaim.claim()
+        } else {
+            selectClaim.release()
+        }
         guard combo.count >= 2 else {
             heldSince = nil
             return
@@ -229,6 +266,8 @@ final class MenuHotkeyRecorder {
     /// They don't count until they have been let go.
     private var ignored = Set<HotkeyButton>()
     private var startDate = Date()
+    /// Holding Select would otherwise take a screenshot or start a recording.
+    private let selectClaim = SelectButtonClaim()
     private var completion: ((Result) -> Void)?
     private static let timeout: TimeInterval = 10
 
@@ -242,6 +281,7 @@ final class MenuHotkeyRecorder {
         largestSet = []
         ignored = currentlyPressed()
         startDate = Date()
+        selectClaim.claim()
         let timer = Timer(timeInterval: 0.03, repeats: true) { [weak self] _ in
             self?.tick()
         }
@@ -253,6 +293,7 @@ final class MenuHotkeyRecorder {
         timer?.invalidate()
         timer = nil
         completion = nil
+        selectClaim.release()
     }
 
     deinit {

@@ -95,6 +95,8 @@ class MenuHotkeyView: BaseView {
                 detail = buttons.count >= 2
                     ? HotkeyButton.title(for: buttons)
                     : NSLocalizedString("MenuHotkeyCustomDetail", value: "Choose your own 2 or 3 buttons", comment: "")
+            } else if option == .startSelect {
+                detail = NSLocalizedString("MenuHotkeyStartSelectDetail", value: "During games, Select no longer takes screenshots or recordings.", comment: "")
             } else if option == .l3r3 {
                 detail = NSLocalizedString("MenuHotkeyL3R3Detail", value: "Press both sticks in. Least likely to clash with games.", comment: "")
             }
