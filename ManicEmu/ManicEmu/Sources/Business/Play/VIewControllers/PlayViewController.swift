@@ -325,6 +325,19 @@ class PlayViewController: GameViewController {
         }
     }
     
+    /// "Menu Hotkey": holding the chosen button combination opens the game menu.
+    private lazy var menuHotkeyMonitor: MenuHotkeyMonitor = {
+        let monitor = MenuHotkeyMonitor()
+        monitor.shouldTrigger = { [weak self] in
+            guard let self else { return false }
+            return ExternalInputDispatch.sink == .gameplay && !self.isPaused && !GameOptionsView.hasShownInstance
+        }
+        monitor.trigger = { [weak self] in
+            self?.handleGameInput("menu")
+        }
+        return monitor
+    }()
+    
     //MARK: 生命周期
     deinit {
         Log.debug("✅ \(objectInfo(self)) deinit")
@@ -827,6 +840,7 @@ class PlayViewController: GameViewController {
         //更新声音
         updateAudio()
         shortcutsButtonContainer.isHidden = false
+        menuHotkeyMonitor.start()
         //游戏启动稳定后禁用安全模式
         if manicGame.safeMode {
             DispatchQueue.main.asyncAfter(delay: 5, execute: { [weak self] in
@@ -846,6 +860,7 @@ class PlayViewController: GameViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         repeatTimer.suspend()
+        menuHotkeyMonitor.stop()
         //清理AirPlay画面
         if let airPlayViewController = ExternalSceneDelegate.airPlayViewController, let airPlayGameView = airPlayViewController.libretroView {
             if manicGame.isLibretroType || manicGame.isJGenesisCore || manicGame.isJ2MECore || manicGame.isRuffleCore {

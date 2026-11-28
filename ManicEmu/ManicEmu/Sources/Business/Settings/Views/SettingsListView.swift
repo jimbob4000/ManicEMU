@@ -83,6 +83,7 @@ class SettingsListView: BaseView {
                                   .init(type: .rumble),
                                   .init(type: .skinSound),
                                   .init(type: .retro),
+                                  .init(type: .menuHotkey),
                                   .init(type: .triggerPro),
                                   .init(type: .jit),
                                   .init(type: .shaders),
@@ -99,6 +100,7 @@ class SettingsListView: BaseView {
                                   .init(type: .rumble),
                                   .init(type: .skinSound),
                                   .init(type: .retro),
+                                  .init(type: .menuHotkey),
                                   .init(type: .triggerPro),
                                   .init(type: .jit),
                                   .init(type: .shaders),
@@ -374,6 +376,18 @@ class SettingsListView: BaseView {
                                 didTapDetailView?(ASWebView(url: R.URLs.AboutUS, showClose: false))
                             } else {
                                 ASWebView.show(url: R.URLs.AboutUS)
+                            }
+                            
+                        case .menuHotkey:
+                            let refreshRow: () -> Void = { [weak self] in
+                                self?.listPageView?.updateCellData(cellData.updateNormalChevron(title: MenuHotkey.summary), indexPath: indexPath)
+                            }
+                            if isWindowHasEnoughSpaceforIpadMultiColumnLayout {
+                                let view = MenuHotkeyView(showClose: false)
+                                view.didChange = refreshRow
+                                didTapDetailView?(view)
+                            } else {
+                                MenuHotkeyView.show(didChange: refreshRow)
                             }
                             
                         case .triggerPro:

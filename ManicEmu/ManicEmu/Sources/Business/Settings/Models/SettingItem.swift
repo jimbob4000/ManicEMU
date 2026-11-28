@@ -25,6 +25,7 @@ struct SettingItem {
              rumble,
              skinSound,
              retro,
+             menuHotkey,
              triggerPro,
              jit,
              shaders,
@@ -125,6 +126,9 @@ struct SettingItem {
         case .language:
             return .chevron(ASChevron(title: Locale.getSystemLanguageDisplayName(preferredLanguage: Settings.defalut.language)))
             
+        case .menuHotkey:
+            return .chevron(ASChevron(title: MenuHotkey.summary))
+            
         default:
             return .chevron(ASChevron())
         }
@@ -136,7 +140,7 @@ struct SettingItem {
             [R.Color.Purple]
         case .theme, .onlinePlay, .FAQ, .featuredItems:
             [R.Color.Orange]
-        case .autoSaveState, .rumble, .feedback, .resetTips:
+        case .autoSaveState, .rumble, .feedback, .resetTips, .menuHotkey:
             [R.Color.Green]
         case .skin, .skinSound, .shoulderCategoryJump, .about:
             [R.Color.Pink]
@@ -167,6 +171,8 @@ struct SettingItem {
             ASIcon.symbolImage(R.image.fullscreen_iconSymbols(), colors: iconColors)
         case .shoulderCategoryJump:
             ASIcon.symbol(.arrowLeftArrowRight, weight: .semibold, colors: iconColors)
+        case .menuHotkey:
+            ASIcon.symbol(.gamecontroller, weight: .semibold, colors: iconColors)
         case .FAQ:
             ASIcon.symbolImage(R.image.faq_iconSymbols(), colors: iconColors)
         case .feedback:
@@ -274,6 +280,8 @@ struct SettingItem {
             "Rumble"
         case .appearance:
             R.string.localizable.appearance()
+        case .menuHotkey:
+            MenuHotkey.settingTitle
         case .triggerPro:
             "TriggerPro"
         case .skin:
@@ -314,6 +322,8 @@ struct SettingItem {
             return R.string.localizable.rumbleDetail()
         } else if type == .appearance {
             return Settings.appearance.desc
+        } else if type == .menuHotkey {
+            return MenuHotkey.settingDetail
         } else if type == .triggerPro {
             return R.string.localizable.triggerProDesc()
         } else if type == .iCloud {
