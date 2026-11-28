@@ -25,12 +25,13 @@ enum LocalArtworkMatcher {
     /// Lookup order when several images share a name.
     static let imageExtensions = ["png", "jpg", "jpeg", "webp"]
 
-    /// Extra types the game import picker should accept.
+    /// Extra types the game import pickers accept, only while "Use Local Artwork on Import" is on,
+    /// so images cannot be selected when they would be ignored.
     static var imageTypes: [UTType] {
-        [.png, .jpeg, .webP]
+        isEnabled ? [.png, .jpeg, .webP] : []
     }
 
-    /// Everything the main import picker accepts, plus cover images.
+    /// Everything the main import picker accepts, plus cover images when the setting is on.
     static var importPickerTypes: [UTType] {
         UTType.allTypes + imageTypes
     }
