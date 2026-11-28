@@ -138,13 +138,13 @@ struct SettingItem {
             [R.Color.Orange]
         case .autoSaveState, .rumble, .feedback, .resetTips:
             [R.Color.Green]
-        case .skin, .skinSound, .about:
+        case .skin, .skinSound, .shoulderCategoryJump, .about:
             [R.Color.Pink]
         case .airPlay, .qq, .telegram, .shareApp, .coverScraping:
             [R.Color.Indigo]
         case .quickGame, .iCloud, .triggerPro, .clearCache:
             [R.Color.Yellow]
-        case .fullScreenWhenConnectController, .shoulderCategoryJump, .jit, .language:
+        case .fullScreenWhenConnectController, .jit, .language:
             [R.Color.Cyan]
         case .bios, .shaders, .userAgreement:
             [R.Color.Magenta]
