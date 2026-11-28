@@ -1982,7 +1982,15 @@ extension GameListLandscapeView {
             let page = max(carouselLayout.currentPage, 0)
             let current = starts.lastIndex(where: { $0 <= page }) ?? 0
             guard let target = CategoryJump.target(from: current, in: sections, forward: forward) else { return }
-            carouselLayout.setCurrentPage(starts[target], animated: true)
+            // Jump without animation and focus the new card explicitly. A long animated scroll can
+            // recycle the focused card mid-way, leaving nothing focused, so the next D-pad press
+            // would land on the navigation bar instead of the neighbouring game.
+            carouselLayout.setCurrentPage(starts[target], animated: false)
+            carouselView.layoutIfNeeded()
+            syncCarouselFocusTargets()
+            if let card = currentCarouselFocusView {
+                FocusSystem.shared.focus(card)
+            }
         } else {
             let current = CategoryJump.focusedIndexPath(in: listView)?.section
                 ?? listView.indexPathsForVisibleItems.map(\.section).min()
